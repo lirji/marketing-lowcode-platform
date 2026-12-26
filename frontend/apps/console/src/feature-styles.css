@@ -547,3 +547,10 @@ button:focus-visible, a:focus-visible, [tabindex="0"]:focus-visible { outline:2p
 .journey-sim-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 12px; }
 .journey-sim-pair .field { min-width: 0; }
 @media (max-width: 600px) { .journey-sim-pair { grid-template-columns: minmax(0, 1fr); } }
+
+.column-navigation { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 6px; padding: 6px 10px; }
+.column-navigation button { font: inherit; font-size: 13px; color: inherit; border-radius: 6px; padding: 0 10px; min-height: 32px; background: transparent; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); cursor: pointer; }
+.column-navigation button:disabled { opacity: .46; cursor: default; }
+.column-navigation button:enabled:hover { background: color-mix(in srgb, currentColor 7%, transparent); }
+.column-navigation button:focus-visible, .table-scroll:focus-visible { outline: 2px solid #3274cd; outline-offset: -2px; }
+@media (pointer: coarse) { .column-navigation button { min-height: 42px; } }

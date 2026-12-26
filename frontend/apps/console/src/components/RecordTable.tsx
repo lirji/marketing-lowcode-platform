@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { ColumnNavigation } from './ColumnNavigation'
+import { useRef, type ReactNode } from 'react'
 import { displayInstant } from './dateTime'
 
 type RecordColumn = string | { label: string; width: number }
@@ -6,7 +7,9 @@ type RecordColumn = string | { label: string; width: number }
 /** 记录列表统一按字段分列；仅负责展示，查询、权限和行操作仍由业务页面控制。 */
 export function RecordTable({ label, columns, children, actions = false }: { label: string; columns: readonly RecordColumn[]; children: ReactNode; actions?: boolean }) {
   const minWidth = columns.reduce((total, column) => total + (typeof column === 'string' ? 160 : column.width), 0)
-  return <div className="table-scroll record-table-scroll" role="region" aria-label={`${label}表格`} tabIndex={0}>
+  const scroller = useRef<HTMLDivElement>(null)
+  return <>
+  <div ref={scroller} className="table-scroll record-table-scroll" role="region" aria-label={`${label}表格`} tabIndex={0}>
     <table className={`record-table${actions ? ' has-actions' : ''}`} aria-label={label} style={{ minWidth: Math.max(560, minWidth) }}>
       <thead><tr>{columns.map(column => typeof column === 'string'
         ? <th scope="col" key={column}>{column}</th>
@@ -14,6 +17,8 @@ export function RecordTable({ label, columns, children, actions = false }: { lab
       <tbody>{children}</tbody>
     </table>
   </div>
+  <ColumnNavigation target={scroller} label={label} />
+  </>
 }
 
 /** 空时间必须显示缺失，不能被选择器的占位提示或其他时间字段替代。 */
