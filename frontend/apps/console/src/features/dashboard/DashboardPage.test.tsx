@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthStateContext, devAuthState } from '../../shared/auth/auth-context'
@@ -55,6 +55,11 @@ describe('dashboard evidence-based status', () => {
       mocks.series.mockResolvedValue({ points: [{ at: '2026-11-24T01:00:00Z', revenueMinor: 12000 }] })
       show()
       expect(await screen.findByLabelText('今日小时事件收入')).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: '查看明细' }))
+      const table = screen.getByRole('table', { name: '小时事件收入明细' })
+      expect(within(table).getByText('¥120.00')).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: '查看趋势' }))
+      expect(screen.getByLabelText('今日小时事件收入')).toBeInTheDocument()
       expect(screen.getByText('今日数据尚未齐全')).toBeInTheDocument()
       expect(metric('今日事件收入').getByText('¥120.00')).toBeInTheDocument()
       expect(metric('事件补贴成本').getByText('¥10.00')).toBeInTheDocument()

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { businessDayStart, displayElapsedSeconds, displayTimeTick, displayTimestamp } from '../../components/dateTime'
 import { RecordTable } from '../../components/RecordTable'
 import { ArrowUpRight, CircleDollarSign, Clock3, Megaphone, Plus, Receipt } from 'lucide-react'
@@ -37,6 +38,7 @@ function formatMinor(value: number) {
 }
 
 export function DashboardPage() {
+  const [showRows, setShowRows] = useState(false)
   const auth = useAuth()
   const dashboard = useQuery({
     queryKey: ['dashboard'],
@@ -85,6 +87,7 @@ export function DashboardPage() {
         ]
       : emptyMetrics
   const points = coveredTotals && series.isSuccess ? series.data.points : []
+  const requiresTable = points.some(point => point.revenueMinor < 0)
   const canOpenAnalysis = auth.hasPermission('measurement:read')
   const canCreate = auth.hasPermission('campaign:read') && auth.hasPermission('campaign:write')
 
@@ -108,14 +111,21 @@ export function DashboardPage() {
       </article>)}
     </section>
     <section className="dashboard-grid">
-      <Panel className="pulse-panel"><PanelHeader title="小时事件收入" aside={canOpenAnalysis && <Link className="text-button section-link" to="/analytics">衡量分析<ArrowUpRight size={15} aria-hidden="true" /></Link>} />
+      <Panel className="pulse-panel"><PanelHeader title="小时事件收入" aside={<div className="pulse-actions">
+        {!!points.length && !requiresTable && <button className="button secondary" type="button" onClick={() => setShowRows(!showRows)}>{showRows ? '查看趋势' : '查看明细'}</button>}
+        {canOpenAnalysis && <Link className="text-button section-link" to="/analytics">衡量分析<ArrowUpRight size={15} aria-hidden="true" /></Link>}
+      </div>} />
         {api.demoMode
           ? <EmptyState title="收入序列需要连接服务" detail="静态预览不展示经营数据；连接后按事件收入绘制。" />
+          : dashboard.isError || (coveredTotals && series.isError)
+            ? <button type="button" className="button secondary" disabled={dashboard.isFetching || series.isFetching} onClick={() => void (dashboard.isError ? dashboard.refetch() : series.refetch())}>重新读取收入</button>
+          : dashboard.isFetching || (coveredTotals && series.isPending)
+            ? <p role="status" className="panel-result">正在读取小时收入…</p>
           : coverage && !coveredTotals
             ? <EmptyState title="今日小时数据尚未齐全" detail="有完整时段后会在这里显示趋势。" />
           : points.length === 0
-            ? <EmptyState title="暂无小时序列" detail="GET /api/v1/measurements/series 尚未返回数据点。" />
-            : points.some((point) => point.revenueMinor < 0)
+            ? <EmptyState title="暂无小时序列" detail="当前时段没有可展示的收入记录。" />
+            : requiresTable || showRows
               ? <RecordTable label="小时事件收入明细" columns={['时间（北京时间）', MEASUREMENT_EVENT_LABELS.revenue]}>
                 {points.map((point) => <tr key={point.at}><td>{displayTimestamp(point.at)}</td><td>{formatMinor(point.revenueMinor)}</td></tr>)}
               </RecordTable>

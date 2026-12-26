@@ -146,7 +146,7 @@
 .pulse-panel .panel-head { margin-bottom:12px; }
 .chart-unit,.chart-time,.panel-result { margin:0; color:var(--ink-600); font-size:var(--text-xs); }
 .chart-time { text-align:right; }
-.pulse-panel .empty-state,.readiness-panel .empty-state { min-height:208px; padding:20px 10px; }
+.pulse-panel .empty-state,.readiness-panel .empty-state { min-height:128px; padding:16px 10px; }
 .readiness-panel td:nth-child(n+4),.readiness-panel th:nth-child(n+4) { text-align:right; font-variant-numeric:tabular-nums; }
 
 .campaigns-page .list-toolbar { padding-bottom:8px; border-bottom:0; }
@@ -242,4 +242,12 @@
 @media (max-width:720px) {
   .offer-comparison-scenario .offer-scenario-fields { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
   .offer-scenario-fields > :nth-child(n+3) { grid-column:1/-1; }
+}
+
+.pulse-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.dashboard-page .metric-card strong { font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.pulse-panel td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+@media (max-width:640px) {
+  .dashboard-page .panel-head { flex-wrap:wrap; gap:10px; }
+  .dashboard-page .metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
