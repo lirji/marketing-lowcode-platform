@@ -22,6 +22,7 @@ test('campaign filters survive modal close and design menu remains keyboard acce
   const trigger = page.getByRole('button', { name: /^设计：/ }).first()
   await trigger.focus()
   await trigger.press('ArrowDown')
+  await expect(page.getByRole('menu', { name: campaignFixtures[0].name + '的设计' })).toBeVisible()
   await expect(page.getByRole('menuitem', { name: 'Offer 规则' })).toBeFocused()
   await page.getByRole('menuitem', { name: 'Offer 规则' }).press('End')
   await expect(page.getByRole('menuitem', { name: 'Journey 旅程', exact: true })).toBeFocused()
