@@ -1,3 +1,4 @@
+import { iconSize, chartMargin, tableSizes } from '../../components/layoutTokens'
 import { useState } from 'react'
 import { businessDayStart, displayElapsedSeconds, displayTimeTick, displayTimestamp } from '../../components/dateTime'
 import { RecordTable } from '../../components/RecordTable'
@@ -29,8 +30,8 @@ const releaseStatus: Partial<Record<string, { label: string; tone: 'warn' | 'goo
 } as const
 
 const releaseColumns = [
-  { label: '发布清单 ID', width: 184 }, { label: '状态', width: 84 }, { label: '部署单元', width: 92 },
-  { label: '就绪副本', width: 100 }, { label: '声明容量', width: 100 },
+  { label: '发布清单 ID', width: tableSizes.release }, { label: '状态', width: tableSizes.status }, { label: '部署单元', width: tableSizes.deployment },
+  { label: '就绪副本', width: tableSizes.count }, { label: '声明容量', width: tableSizes.count },
 ] as const
 
 function formatMinor(value: number) {
@@ -94,7 +95,7 @@ export function DashboardPage() {
   return <div className="workspace dashboard-page">
     <PageHeader title="查看当前运营数据" description={api.demoMode ? '当前为静态预览，连接营销服务后显示运行数据。' : `${campaignSummary}，${releaseSummary}。`} actions={<>
       {(api.demoMode || releases.canRead) && <Link className="button secondary" to="/releases">查看发布态势</Link>}
-      {(api.demoMode || canCreate) && <Link className="button primary" to={api.demoMode ? '/campaigns' : '/campaigns?create=true'}><Plus size={17} aria-hidden="true" />{api.demoMode ? '查看活动入口' : '创建营销活动'}</Link>}
+      {(api.demoMode || canCreate) && <Link className="button primary" to={api.demoMode ? '/campaigns' : '/campaigns?create=true'}><Plus size={iconSize.navigation} aria-hidden="true" />{api.demoMode ? '查看活动入口' : '创建营销活动'}</Link>}
     </>} />
     <DemoBanner />
     {!api.demoMode && campaigns.isError && <StateBanner tone="error" title="活动加载失败" detail={problemDetail(campaigns.error)} />}
@@ -104,16 +105,16 @@ export function DashboardPage() {
     {coverage && coverage !== 'complete' && <StateBanner tone={coveredTotals ? 'info' : 'warn'} title={coverage === 'partial' ? '今日数据尚未齐全' : '今日数据未就绪'} detail={watermark ? `完整数据截至 ${displayTimestamp(watermark)}。` : '数据完整时间未知。'} />}
     <section className="metric-grid" aria-label="核心指标">
       {metrics.map(({ label, value, delta, icon: Icon }, index) => <article className={`metric-card${index === 0 ? ' metric-emphasis' : ''}`} key={label}>
-        <div className="metric-label"><p>{label}</p><span className="metric-icon"><Icon size={17} aria-hidden="true" /></span></div>
+        <div className="metric-label"><p>{label}</p><span className="metric-icon"><Icon size={iconSize.navigation} aria-hidden="true" /></span></div>
         <strong>{value}</strong>
         {delta && <span>{delta}</span>}
-        {index === 1 && !api.demoMode && auth.hasPermission('campaign:read') && <Link to="/campaigns" className="metric-link">查看活动<ArrowUpRight size={13} aria-hidden="true" /></Link>}
+        {index === 1 && !api.demoMode && auth.hasPermission('campaign:read') && <Link to="/campaigns" className="metric-link">查看活动<ArrowUpRight size={iconSize.inline} aria-hidden="true" /></Link>}
       </article>)}
     </section>
     <section className="dashboard-grid">
       <Panel className="pulse-panel"><PanelHeader title="小时事件收入" aside={<div className="pulse-actions">
         {!!points.length && !requiresTable && <button className="button secondary" type="button" onClick={() => setShowRows(!showRows)}>{showRows ? '查看趋势' : '查看明细'}</button>}
-        {canOpenAnalysis && <Link className="text-button section-link" to="/analytics">衡量分析<ArrowUpRight size={15} aria-hidden="true" /></Link>}
+        {canOpenAnalysis && <Link className="text-button section-link" to="/analytics">衡量分析<ArrowUpRight size={iconSize.control} aria-hidden="true" /></Link>}
       </div>} />
         {api.demoMode
           ? <EmptyState title="收入序列需要连接服务" detail="静态预览不展示经营数据；连接后按事件收入绘制。" />
@@ -133,7 +134,7 @@ export function DashboardPage() {
               <p className="chart-unit">事件收入（元）</p>
               <div className="chart-container">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={points} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
+                  <BarChart data={points} margin={chartMargin}>
                     <CartesianGrid vertical={false} stroke="var(--line)" />
                     <XAxis dataKey="at" tickFormatter={value => displayTimeTick(value, 'hour')} interval="preserveStartEnd" minTickGap={20} tickLine={false} tick={{ fill: 'var(--ink-600)', fontSize: 'var(--text-xs)' }} />
                     <YAxis width="auto" tickFormatter={value => (Number(value) / 100).toLocaleString('zh-CN')} tickLine={false} axisLine={false} tick={{ fill: 'var(--ink-600)', fontSize: 'var(--text-xs)' }} />
@@ -145,7 +146,7 @@ export function DashboardPage() {
               <p className="chart-time">北京时间</p>
             </div>}
       </Panel>
-      <Panel className="readiness-panel"><PanelHeader title="最近发布清单" aside={(api.demoMode || releases.canRead) && <Link className="text-button section-link" to="/releases">发布中心<ArrowUpRight size={15} aria-hidden="true" /></Link>} />
+      <Panel className="readiness-panel"><PanelHeader title="最近发布清单" aside={(api.demoMode || releases.canRead) && <Link className="text-button section-link" to="/releases">发布中心<ArrowUpRight size={iconSize.control} aria-hidden="true" /></Link>} />
         {api.demoMode ? <EmptyState title="发布状态需要连接服务" detail="连接后读取实际发布清单及副本状态。" /> : releases.items.length ? <RecordTable label="Cell 就绪度" columns={releaseColumns}>
           {releases.items.slice(0, 3).map((item) => {
             const status = releaseStatus[item.state]

@@ -1,3 +1,4 @@
+import { iconSize } from '../../components/layoutTokens'
 import { RecordTable, RecordTime } from '../../components/RecordTable'
 import { useCallback, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -48,7 +49,7 @@ function GovernanceQueue() {
   const availableRole = roleFor(selected)
 
   return <div className="workspace governance-page">
-    <PageHeader eyebrow="治理与审核" title="审核与风险" description="提交者不能审批自己的变更；业务、资金、风控和合规按风险等级形成法定人数。" actions={<Button disabled title="风险策略尚未接入控制面"><ShieldAlert size={15} />风险策略</Button>} />
+    <PageHeader eyebrow="治理与审核" title="审核与风险" description="提交者不能审批自己的变更；业务、资金、风控和合规按风险等级形成法定人数。" actions={<Button disabled title="风险策略尚未接入控制面"><ShieldAlert size={iconSize.control} />风险策略</Button>} />
     <DemoBanner />
     {notice && <StateBanner tone="success" title="审核决定已记录" detail={notice} />}
     {!api.demoMode && !approvals.canRead && <StateBanner tone="warn" title="没有查看审核单的权限" detail="需要定义读取或审核角色权限。" />}
@@ -59,14 +60,14 @@ function GovernanceQueue() {
     </div>
     <div className="governance-layout">
       <Panel>
-        <PanelHeader eyebrow="VISIBLE QUEUE" title="审核队列" aside={<Badge tone="warn">已加载 {items.length} 项{approvals.hasNextPage ? '，还有更多' : ''}</Badge>} />
-        {api.demoMode ? <EmptyState title="演示模式不展示真实审核单" detail="关闭 DEMO_MODE 后读取真实审批分页。" /> : !approvals.canRead ? null : approvals.isPending ? <StateBanner tone="loading" title="正在加载审核单" detail="正在读取当前权限范围内的记录。" /> : items.length === 0 ? (approvals.isError ? null : <EmptyState title="当前筛选没有审核单" detail="可切换审核状态或刷新队列核对新提交。" />) : <RecordTable label={status === APPROVAL_STATUS.OPEN ? '待审核变更' : '审核记录'} columns={['审核单号', '定义 ID', '定义版本', '状态', '提交人', '所需角色', '已批准人数', '所需人数', '更新时间（北京时间）', '操作']} actions>{items.map((item) => <tr key={item.caseId}><td>{item.businessNo ?? item.caseId}</td><td>{item.definitionId}</td><td>{item.definitionVersion}</td><td><Badge tone={item.status === APPROVAL_STATUS.APPROVED ? 'good' : item.status === APPROVAL_STATUS.REJECTED ? 'danger' : 'warn'}>{item.status}</Badge></td><td>{item.submittedBy}</td><td>{item.requiredRoles.map((role) => ROLE_LABEL[role]).join('、')}</td><td>{Object.keys(item.approvals).length}</td><td>{item.requiredRoles.length}</td><td><RecordTime value={item.updatedAt} /></td><td><Button aria-label={`查看审核：${item.caseId}`} onClick={() => { setSelected(item); setComment(''); decide.reset() }}><Eye size={15} />查看审核</Button></td></tr>)}</RecordTable>}
+        <PanelHeader title="审核队列" aside={<Badge tone="warn">已加载 {items.length} 项{approvals.hasNextPage ? '，还有更多' : ''}</Badge>} />
+        {api.demoMode ? <EmptyState title="演示模式不展示真实审核单" detail="连接营销服务后，按当前权限查看审核单。" /> : !approvals.canRead ? null : approvals.isPending ? <StateBanner tone="loading" title="正在加载审核单" detail="正在读取当前权限范围内的记录。" /> : items.length === 0 ? (approvals.isError ? null : <EmptyState title="当前筛选没有审核单" detail="可切换审核状态或刷新队列核对新提交。" />) : <RecordTable label={status === APPROVAL_STATUS.OPEN ? '待审核变更' : '审核记录'} columns={['审核单号', '定义 ID', '定义版本', '状态', '提交人', '所需角色', '已批准人数', '所需人数', '更新时间（北京时间）', '操作']} actions>{items.map((item) => <tr key={item.caseId}><td>{item.businessNo ?? item.caseId}</td><td>{item.definitionId}</td><td>{item.definitionVersion}</td><td><Badge tone={item.status === APPROVAL_STATUS.APPROVED ? 'good' : item.status === APPROVAL_STATUS.REJECTED ? 'danger' : 'warn'}>{item.status}</Badge></td><td>{item.submittedBy}</td><td>{item.requiredRoles.map((role) => ROLE_LABEL[role]).join('、')}</td><td>{Object.keys(item.approvals).length}</td><td>{item.requiredRoles.length}</td><td><RecordTime value={item.updatedAt} /></td><td><Button aria-label={`查看审核：${item.caseId}`} onClick={() => { setSelected(item); setComment(''); decide.reset() }}><Eye size={iconSize.control} />查看审核</Button></td></tr>)}</RecordTable>}
         {approvals.hasNextPage && <div className="action-bar toolbar"><Button disabled={approvals.isFetching || decide.isPending} onClick={() => void approvals.fetchNextPage()}>{approvals.isFetchingNextPage ? '正在加载…' : approvals.isFetchNextPageError ? '重试加载更多审核单' : '加载更多审核单'}</Button></div>}
         {!api.demoMode && approvals.canRead && !approvals.isPending && !approvals.isError && <p className="muted">{approvals.hasNextPage ? '数量仅代表已加载记录。' : '本次查询已加载到底。'}审核状态可能变化，操作前可刷新核对。</p>}
       </Panel>
       <aside>
         <Panel>
-          <PanelHeader eyebrow="SEPARATION OF DUTIES" title="职责分离" />
+          <PanelHeader title="职责分离" />
           <RecordTable label="职责分离" columns={['角色', '当前用户', '审核权限']}>
             {(['BUSINESS', 'FINANCE', 'COMPLIANCE', 'MERCHANT'] as ApprovalRole[]).map((role) => {
               const allowed = auth.hasPermission(`approval:${role.toLowerCase()}`)
@@ -75,7 +76,7 @@ function GovernanceQueue() {
           </RecordTable>
         </Panel>
         <Panel>
-          <PanelHeader eyebrow="QUEUE" title="已加载记录分布" />
+          <PanelHeader title="已加载记录分布" />
           <dl className="summary-list">
             <div><dt>待审</dt><dd>{items.filter((item) => item.status === APPROVAL_STATUS.OPEN).length}</dd></div>
             <div><dt>已批准</dt><dd>{items.filter((item) => item.status === APPROVAL_STATUS.APPROVED).length}</dd></div>
@@ -102,7 +103,7 @@ function GovernanceQueue() {
           <footer className="action-bar action-bar--end modal-actions">
             <Button disabled={decide.isPending} onClick={() => setSelected(null)}>关闭详情</Button>
             <Button tone="danger" disabled={api.demoMode || !availableRole || !comment.trim() || selected.submittedBy === auth.subject || decide.isPending} title={selected.submittedBy === auth.subject ? '提交者不能审批自己的变更' : '确认驳回'} onClick={() => availableRole && decide.mutate({ caseId: selected.caseId, role: availableRole, decision: 'REJECT' })}>驳回</Button>
-            <Button tone="primary" disabled={api.demoMode || !availableRole || !comment.trim() || selected.submittedBy === auth.subject || decide.isPending} title={selected.submittedBy === auth.subject ? '提交者不能审批自己的变更' : api.demoMode ? '演示模式不可执行' : '确认批准'} onClick={() => availableRole && decide.mutate({ caseId: selected.caseId, role: availableRole, decision: 'APPROVE' })}><Check size={15} />确认批准</Button>
+            <Button tone="primary" disabled={api.demoMode || !availableRole || !comment.trim() || selected.submittedBy === auth.subject || decide.isPending} title={selected.submittedBy === auth.subject ? '提交者不能审批自己的变更' : api.demoMode ? '演示模式不可执行' : '确认批准'} onClick={() => availableRole && decide.mutate({ caseId: selected.caseId, role: availableRole, decision: 'APPROVE' })}><Check size={iconSize.control} />确认批准</Button>
           </footer>
         </div>
       </Modal>

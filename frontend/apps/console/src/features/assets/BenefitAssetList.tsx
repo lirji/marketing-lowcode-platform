@@ -36,7 +36,7 @@ export function BenefitAssetList() {
   const bodyState = (page.isPending || searchPending) && live ? <div className="skeleton-list" aria-label="正在加载权益"><i /><i /></div>
     : initialError ? <><StateBanner tone="error" title="权益加载失败" detail={problemDetail(page.error)} /><Button onClick={() => void page.refetch()}>重试权益查询</Button></>
       : !items.length && !search ? <EmptyState title="没有权益定义" detail="当前租户尚无可见权益。请到权益设计器保存后再刷新。" /> : undefined
-  return <Panel><PanelHeader eyebrow="BENEFIT CATALOG" title="权益最新版本" />
+  return <Panel><PanelHeader title="权益最新版本" />
     <AssetTable label="权益" columns={['权益名称', '权益 ID', '版本', '绑定 SKU', '创建时间', '状态']} rows={rows}
       search={{ value: query, onChange: setQuery, onRefresh: () => { void page.refetch() }, busy: page.isFetching || searchPending, countKnown: !searchPending && Boolean(page.data) }} bodyState={bodyState}
       editHref={auth.hasPermission('benefit:write') ? row => `/designers/benefit?benefitId=${encodeURIComponent(row[1])}` : undefined} />

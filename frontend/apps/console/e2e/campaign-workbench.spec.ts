@@ -54,6 +54,22 @@ test('operator creates a scoped threshold offer, tests it and submits its saved 
   await page.getByRole('button', { name: '创建并进入工作台' }).click()
   await expect(page).toHaveURL(/campaigns\/threshold-test\/workbench$/)
   await expect(page.getByRole('heading', { name: '指定门店 SKU 满减' })).toBeVisible()
+  // 侧栏展开会占用卡片宽度，不能用窗口宽度直接推断列数。
+  const viewport = page.viewportSize()!
+  const facts = page.locator('.campaign-scope .workbench-facts')
+  for (const width of [412, 720, 721, 1010, 1011, 1280]) {
+    await page.setViewportSize({ ...viewport, width })
+    const layout = await facts.evaluate(el => ({
+      available: el.getBoundingClientRect().width,
+      columns: getComputedStyle(el).gridTemplateColumns.split(' ').length,
+      overflow: document.documentElement.scrollWidth - innerWidth,
+    }))
+    expect(layout.columns).toBe(layout.available <= 720 ? 2 : 4)
+    expect(layout.overflow).toBeLessThanOrEqual(1)
+    const number = facts.locator('dd').first()
+    expect(await number.evaluate(el => Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight)))).toBe(1)
+  }
+  await page.setViewportSize(viewport)
   const sections = page.getByRole('navigation', { name: '活动配置分区' })
   await expect(sections.getByRole('link', { name: '试跑与版本对比' })).toHaveCount(0)
   await sections.getByRole('link', { name: '优惠规则' }).click()
@@ -69,6 +85,7 @@ test('operator creates a scoped threshold offer, tests it and submits its saved 
   await expect(page.locator('#activity-validation')).toBeFocused()
   await page.getByRole('button', { name: '运行商品试跑' }).click()
   await expect(page.getByText('命中满减')).toBeVisible()
+  await expect(page.locator('.trial-payable dd')).toContainText('450.00')
   await page.getByLabel('单商品订单金额（元）').fill('499.99')
   await expect(page.getByText('命中满减')).toHaveCount(0)
   await page.getByRole('button', { name: '运行商品试跑' }).click()

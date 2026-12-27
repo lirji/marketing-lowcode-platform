@@ -1,3 +1,4 @@
+import { iconSize, chartMargin } from '../../components/layoutTokens'
 import { displayTimestamp, displayTimeTick } from '../../components/dateTime'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -91,8 +92,8 @@ function AnalyticsWorkspace({ scope }: { scope: string }) {
 
   return <div className="workspace analytics-page">
     <PageHeader title="衡量分析" description="按活动和时间范围查看事件收入、补贴成本及变化趋势。" actions={<>
-      <Button disabled={!canQuerySelection || report.isFetching} onClick={refresh}><RefreshCw size={15} />刷新数据</Button>
-      <Button tone="primary" disabled={!current} onClick={exportCurrent}><Download size={15} />导出当前报告</Button>
+      <Button disabled={!canQuerySelection || report.isFetching} onClick={refresh}><RefreshCw size={iconSize.control} />刷新数据</Button>
+      <Button tone="primary" disabled={!current} onClick={exportCurrent}><Download size={iconSize.control} />导出当前报告</Button>
     </>} />
     {api.demoMode ? <StateBanner tone="info" title="请连接演示数据源" detail="此页不内置业务示例。将种子数据写入隔离测试数据库并连接测量接口后，即可读取真实报告；静态演示模式不查询或重算。" /> : !canRead && <StateBanner tone="warn" title="没有查看权限" detail="需要 measurement:read 权限才能查询和导出报告。" />}
     {canListCampaigns && campaigns.isError && <StateBanner tone="error" title="活动选项加载失败" detail={problemDetail(campaigns.error)} />}
@@ -139,7 +140,7 @@ function AnalyticsWorkspace({ scope }: { scope: string }) {
         <PanelHeader title="事件收入与事件补贴成本（北京时间）" aside={<Badge tone="info">元</Badge>} />
         {chart.length === 0 ? <EmptyState title="暂无时间序列" detail="当前范围内没有返回数据点，可调整日期范围后重试。" /> : <div className="chart-container">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={chart} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
+            <AreaChart data={chart} margin={chartMargin}>
               <defs><linearGradient id="revenueFillLive" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--teal)" stopOpacity={0.26} /><stop offset="100%" stopColor="var(--teal)" stopOpacity={0.02} /></linearGradient></defs>
               <CartesianGrid stroke="var(--line)" vertical={false} />
               <XAxis dataKey="at" tickFormatter={value => displayTimeTick(value, range.granularity)} interval="preserveStartEnd" minTickGap={24} tick={{ fill: 'var(--ink-600)', fontSize: 'var(--text-xs)' }} axisLine={false} tickLine={false} />
@@ -161,7 +162,7 @@ function AnalyticsWorkspace({ scope }: { scope: string }) {
       <p className="field-hint">投影完整水位 {displayTimestamp(watermark)}。收入和成本来自事件汇总。</p>
       {current && <p className="field-hint">读取完成 {displayTimestamp(current.fetchedAt)}。</p>}
       <div className="action-bar toolbar">
-        {canReconcile && withinLedgerWindow && <Link className="button secondary" to={`/operations?${postingParams}`}>核对补贴流水<ArrowUpRight size={15} aria-hidden="true" /></Link>}
+        {canReconcile && withinLedgerWindow && <Link className="button secondary" to={`/operations?${postingParams}`}>核对补贴流水<ArrowUpRight size={iconSize.control} aria-hidden="true" /></Link>}
         <Button disabled={!canRecompute || recompute.isPending} title="重算当前租户的归因明细，不受页面日期窗口限制" onClick={() => recompute.mutate()}>{recompute.isPending ? '正在重算…' : '重算全部归因'}</Button>
       </div>
       {recompute.isError && <StateBanner tone="error" title="归因重算失败" detail={problemDetail(recompute.error)} />}

@@ -1,0 +1,9 @@
+.campaign-workbench {
+  --campaign-tight: 4px;
+  --campaign-room: 16px;
+  --campaign-panel: 20px;
+  --campaign-anchor: 88px;
+  --campaign-hint: 64ch;
+  --campaign-border: 1px;
+  --campaign-accent: 3px;
+}

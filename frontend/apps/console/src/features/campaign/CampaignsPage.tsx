@@ -1,3 +1,4 @@
+import { iconSize, tableSizes } from '../../components/layoutTokens'
 import { CAMPAIGN_TYPE, type CampaignType } from '../../shared/model/campaignType'
 import { RecordTable, RecordTime } from '../../components/RecordTable'
 import { FieldHint } from '../../components/FieldHint'
@@ -30,11 +31,11 @@ type DesignIntent = CampaignType
 const CAMPAIGN_WRITE_UNAVAILABLE = '当前模式或权限不支持创建活动，请连接营销服务并确认创建权限。'
 
 const campaignColumns = [
-  { label: '活动名称', width: 154 }, { label: '状态', width: 76 }, { label: '活动类型', width: 94 },
-  { label: '目标', width: 190 }, { label: '活动编号', width: 150 }, { label: '活动 ID', width: 150 }, { label: '创建人', width: 96 },
-  { label: '组织 ID', width: 110 }, { label: '店铺 ID', width: 105 },
-  { label: '创建时间（北京时间）', width: 146 }, { label: '更新时间（北京时间）', width: 146 },
-  { label: '操作', width: 168 },
+  { label: '活动名称', width: tableSizes.name }, { label: '状态', width: tableSizes.compact }, { label: '活动类型', width: tableSizes.type },
+  { label: '目标', width: tableSizes.objective }, { label: '活动编号', width: tableSizes.identifier }, { label: '活动 ID', width: tableSizes.identifier }, { label: '创建人', width: tableSizes.author },
+  { label: '组织 ID', width: tableSizes.reference }, { label: '店铺 ID', width: tableSizes.shop },
+  { label: '创建时间（北京时间）', width: tableSizes.timestamp }, { label: '更新时间（北京时间）', width: tableSizes.timestamp },
+  { label: '操作', width: tableSizes.actions },
 ] as const
 
 export function CampaignsPage() {
@@ -97,11 +98,11 @@ export function CampaignsPage() {
   return <div className="workspace campaigns-page">
     <PageHeader title="计划与活动" description="查看活动状态、规则配置和经营报表。" actions={auth.hasPermission('campaign:write') && <>
       {canUseTemplate && <Button onClick={() => updateParams({ create: 'threshold' })}>从满减模板创建</Button>}
-      <Button tone="primary" disabled={!canWrite} title={canWrite ? undefined : CAMPAIGN_WRITE_UNAVAILABLE} onClick={() => updateParams({ create: 'true' })}><Plus size={16} />创建活动</Button></>} />
+      <Button tone="primary" disabled={!canWrite} title={canWrite ? undefined : CAMPAIGN_WRITE_UNAVAILABLE} onClick={() => updateParams({ create: 'true' })}><Plus size={iconSize.control} />创建活动</Button></>} />
     <Panel className="table-panel">
       {api.demoMode ? <EmptyState title="活动列表需要连接后端" detail="当前为静态预览。连接营销服务后，可查看已保存的活动并创建新活动。" /> : !canRead ? <StateBanner tone="warn" title="没有查看活动的权限" detail="需要有效身份与 campaign:read 权限。" /> : <>
       <ListToolbar query={query} onQueryChange={(q) => updateParams({ q })} searchLabel="搜索活动" describedBy="campaign-search-hint" placeholder="搜索活动名称、编号、ID 或目标" count={campaigns.data ? filtered.length : undefined} unit="个活动" busy={campaigns.isFetching} onRefresh={() => void campaigns.refetch()} onReset={query || status !== 'ALL' ? () => updateParams({ q: null, status: null }) : undefined}>
-        <label className="compact-select"><Filter size={15} aria-hidden="true" /><span className="sr-only">状态筛选</span><Select value={status} onChange={(event) => updateParams({ status: event.target.value === 'ALL' ? null : event.target.value })}><option value="ALL">全部状态</option>{Object.entries(campaignStatusMeta).map(([value, meta]) => <option value={value} key={value}>{meta.label}</option>)}</Select></label>
+        <label className="compact-select"><Filter size={iconSize.control} aria-hidden="true" /><span className="sr-only">状态筛选</span><Select value={status} onChange={(event) => updateParams({ status: event.target.value === 'ALL' ? null : event.target.value })}><option value="ALL">全部状态</option>{Object.entries(campaignStatusMeta).map(([value, meta]) => <option value={value} key={value}>{meta.label}</option>)}</Select></label>
       </ListToolbar>
       <div className="collection-search-help campaign-list-help">
         <FieldHint id="campaign-search-hint">可搜索活动名称、活动编号、活动 ID 或目标。</FieldHint>
@@ -111,7 +112,7 @@ export function CampaignsPage() {
       {campaigns.isLoading ? <div className="skeleton-list" aria-label="正在加载活动"><i /><i /><i /></div> : !campaigns.data && campaigns.isError ? null : filtered.length === 0 ? <EmptyState title={query || status !== 'ALL' ? '没有匹配的活动' : '还没有营销活动'} detail={query || status !== 'ALL' ? '试试其他关键词，或清除筛选查看全部活动。' : '创建一个活动，开始配置营销规则与旅程。'} action={query || status !== 'ALL' ? <Button onClick={() => updateParams({ q: null, status: null })}>清除筛选</Button> : undefined} /> : <RecordTable label="营销活动" columns={campaignColumns} actions>
           {filtered.map((item) => <Fragment key={item.id}>
             <tr className={readyId === item.id ? 'is-expanded' : ''}>
-              <td>{item.campaignType === CAMPAIGN_TYPE.STANDARD ? <Link className="record-name campaign-workbench-link" to={campaignWorkbenchPath(item.id)} state={listState}>{item.name}<ArrowUpRight size={14} aria-hidden="true" /></Link> : <strong className="record-name">{item.name}</strong>}</td>
+              <td>{item.campaignType === CAMPAIGN_TYPE.STANDARD ? <Link className="record-name campaign-workbench-link" to={campaignWorkbenchPath(item.id)} state={listState}>{item.name}<ArrowUpRight size={iconSize.inline} aria-hidden="true" /></Link> : <strong className="record-name">{item.name}</strong>}</td>
               <td><Badge tone={campaignStatusMeta[item.status].tone}>{campaignStatusMeta[item.status].label}</Badge></td>
               <td>{item.campaignType ? campaignTypeLabel(item.campaignType) : '类型未设置'}</td>
               <td className="campaign-objective-cell">{item.objective || '未填写目标'}</td>

@@ -12,7 +12,7 @@ async function select(page: Page, name: string, option: RegExp) {
   await page.getByRole('option', { name: option }).first().click()
 }
 async function date(page: Page, label: string, last: boolean) {
-  await page.getByRole('button', { name: label, exact: true }).click()
+  await page.getByRole('button', { name: new RegExp(`^${label} .+ 北京时间$`) }).click()
   const dialog = page.getByRole('dialog', { name: `选择${label}` })
   const days = dialog.locator('.rdp-day_button')
   await (last ? days.last() : days.first()).click()

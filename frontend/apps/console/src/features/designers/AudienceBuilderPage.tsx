@@ -1,3 +1,4 @@
+import { iconSize } from '../../components/layoutTokens'
 import { useSearchParams } from 'react-router-dom'
 import { RecordTable } from '../../components/RecordTable'
 import { DateTimePicker } from '../../components/DateTimePicker'
@@ -158,14 +159,14 @@ function AudienceEditor({ selectedId }: { selectedId: string }) {
   const fieldMeta = (fieldId: string) => fields.data?.find((item) => item.fieldId === fieldId)
 
   return <DesignerWorkspace
-    eyebrow="AUDIENCE_EXPRESSION"
+    eyebrow="低代码设计"
     title={name.trim() || '新人群'}
     description="保存圈选规则与字段用途；真实人群的计算需要已接入的画像来源。"
     meta={version ? `v${version}` : undefined}
     actions={<>
       <Button disabled={!canCompute || !auth.hasPermission('audience:preview')} onClick={() => {
         if (version !== undefined) estimate.mutate({ segmentId, version })
-      }}><Eye size={15} />预估人数</Button>
+      }}><Eye size={iconSize.control} />预估人数</Button>
       <Button disabled={!canCompute || !auth.hasPermission('audience:snapshot')} onClick={() => {
         if (version === undefined) return
         const target = { segmentId, version }
@@ -173,10 +174,10 @@ function AudienceEditor({ selectedId }: { selectedId: string }) {
         const key = operation && sameTarget(operation.target) ? operation.key : crypto.randomUUID()
         pendingSnapshot.current = { target, key }
         snapshot.mutate({ target, key })
-      }}><ShieldCheck size={15} />保存快照</Button>
+      }}><ShieldCheck size={iconSize.control} />保存快照</Button>
       {!api.demoMode && canWrite && <Button tone="primary" disabled={busy || !name.trim() || Boolean(selectionError)} onClick={() => save.mutate({
         segmentId: segmentId || undefined, name, rule: currentRule,
-      })}><Save size={15} />保存规则</Button>}
+      })}><Save size={iconSize.control} />保存规则</Button>}
     </>}
     notices={<>
       {selectionError && <StateBanner tone="error" title="无法打开所选人群" detail={selectionError} />}
@@ -222,13 +223,13 @@ function AudienceEditor({ selectedId }: { selectedId: string }) {
                 {fieldMeta(condition.field)?.valueType === 'INSTANT' ? <div className="condition-instants">
                   {(condition.operator === 'IN' ? condition.value.split(',') : [condition.value]).map((instant, valueIndex, values) => <div className="instant-entry" key={valueIndex}>
                     <DateTimePicker label={`条件 ${index + 1} 时间 ${valueIndex + 1}`} describedBy={`condition-${condition.id}-hint`} value={instant.trim()} onChange={(value) => update(condition.id, 'value', values.map((existing, i) => i === valueIndex ? value : existing).join(','))} />
-                    {condition.operator === 'IN' && values.length > 1 && <button type="button" aria-label={`删除条件 ${index + 1} 时间 ${valueIndex + 1}`} onClick={() => update(condition.id, 'value', values.filter((_, i) => i !== valueIndex).join(','))}><Trash2 size={14} /></button>}
+                    {condition.operator === 'IN' && values.length > 1 && <button type="button" aria-label={`删除条件 ${index + 1} 时间 ${valueIndex + 1}`} onClick={() => update(condition.id, 'value', values.filter((_, i) => i !== valueIndex).join(','))}><Trash2 size={iconSize.inline} /></button>}
                   </div>)}
                   {condition.operator === 'IN' && <button className="row-action" type="button" onClick={() => update(condition.id, 'value', `${condition.value},`)}>添加时间</button>}
                 </div> : <input aria-label={`条件 ${index + 1} 值`} aria-describedby={`condition-${condition.id}-hint`} value={condition.value} onChange={(event) => update(condition.id, 'value', event.target.value)} />}
               </div>
               <Badge tone={fieldMeta(condition.field)?.classification === 'PERSONAL' || fieldMeta(condition.field)?.classification === 'SENSITIVE' ? 'warn' : 'neutral'}>{fieldAge(fieldMeta(condition.field)?.maxAgeSeconds)}</Badge>
-              <button aria-label={`删除条件 ${index + 1}`} onClick={() => setConditions((items) => items.filter((item) => item.id !== condition.id))}><Trash2 size={14} /></button>
+              <button aria-label={`删除条件 ${index + 1}`} onClick={() => setConditions((items) => items.filter((item) => item.id !== condition.id))}><Trash2 size={iconSize.inline} /></button>
               <FieldHint id={`condition-${condition.id}-hint`}>{fieldMeta(condition.field)?.valueType === 'INSTANT' ? '按北京时间选择；多个时间表示满足其中任意一个。' : condition.operator === 'IN' ? '多个候选值用英文逗号分隔，例如 GOLD,PLUS。' : fieldMeta(condition.field)?.valueType === 'BOOLEAN' ? '填写 true（是）或 false（否）。' : fieldMeta(condition.field)?.valueType === 'DECIMAL' ? '填写数值，按所选字段的业务单位计算。' : '填写与所选字段匹配的值，例如会员等级 GOLD。'}</FieldHint>
             </div>)}
           </div>
@@ -237,12 +238,12 @@ function AudienceEditor({ selectedId }: { selectedId: string }) {
           const fieldId = fieldOptions[0]?.id
           if (!fieldId) return
           setConditions((items) => [...items, { id: Date.now(), field: fieldId, operator: '=', value: '' }])
-        }}><Plus size={14} />添加条件</Button>
+        }}><Plus size={iconSize.inline} />添加条件</Button>
         <p className="muted">排除集尚未接入控制面，不会显示虚构快照。</p>
       </Panel>
       <aside className="designer-content">
         <Panel>
-          <PanelHeader eyebrow="PREVIEW" title="人群预估" aside={configured ? <Badge tone="good">商城会员画像</Badge> : undefined} />
+          <PanelHeader title="人群预估" aside={configured ? <Badge tone="good">商城会员画像</Badge> : undefined} />
           {estimate.isPending && <p role="status">正在读取商城会员画像…</p>}
           {shownEstimate && <p>{shownEstimate.memberCount.toLocaleString('zh-CN')} 人 · 数据时间 {profileTime.format(new Date(shownEstimate.asOf))}</p>}
           {shownEstimate && shownEstimate.memberCount > MAX_COMMERCE_SNAPSHOT_MEMBERS && <p className="field-hint">本次预估人数已超过同步快照的 {MAX_COMMERCE_SNAPSHOT_MEMBERS.toLocaleString('zh-CN')} 人上限。</p>}
@@ -250,7 +251,7 @@ function AudienceEditor({ selectedId }: { selectedId: string }) {
           {configured && clean && !supported && <p>商城画像当前支持会员等级字段，调整圈选规则后重试。</p>}
           {shownSnapshot && <p role="status">已保存快照 {shownSnapshot.businessNo ?? shownSnapshot.snapshotId}，共 {shownSnapshot.memberCount.toLocaleString('zh-CN')} 人，有效至 {profileTime.format(new Date(shownSnapshot.expiresAt))}。</p>}
         </Panel>
-        <Panel><PanelHeader eyebrow="DATA GOVERNANCE" title="字段来源与用途" /><LiveProvenance fields={fields.data ?? []} used={conditions.map((item) => item.field)} /></Panel>
+        <Panel><PanelHeader title="字段来源与用途" /><LiveProvenance fields={fields.data ?? []} used={conditions.map((item) => item.field)} /></Panel>
       </aside>
     </div>
   </DesignerWorkspace>

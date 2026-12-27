@@ -37,7 +37,7 @@ test('custom selects filter visible records and preserve the containing form on 
 
 test('calendar selects time without typing ISO and cancel keeps the existing draft', async ({ page }, testInfo) => {
   await page.goto('/designers/referral')
-  const trigger = page.getByRole('button', { name: '开始时间', exact: true })
+  const trigger = page.getByRole('button', { name: /^开始时间 .+ 北京时间$/ })
   await trigger.click()
   const picker = page.getByRole('dialog', { name: '选择开始时间' })
   await expect(picker).toContainText('北京时间 UTC+08:00')
@@ -61,8 +61,8 @@ test('calendar selects time without typing ISO and cancel keeps the existing dra
   await picker.getByRole('button', { name: '取消', exact: true }).click()
   await expect(trigger).toHaveText(before)
   await expect(trigger).toBeFocused()
-  await expect(page.getByRole('button', { name: '绑定时间', exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: '仿真当前时间', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^绑定时间 .+ 北京时间$/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^仿真当前时间 .+ 北京时间$/ })).toBeVisible()
 })
 
 test('search matches formatted list dates, IDs and Chinese status labels', async ({ page }) => {

@@ -1,3 +1,4 @@
+import { iconSize } from '../../components/layoutTokens'
 import { useRef, useState } from 'react'
 import { AwardFulfillmentPanel } from './AwardFulfillmentPanel'
 import { AWARD_ORDER_LABELS } from './awardFulfillmentStatus'
@@ -82,12 +83,12 @@ export function AwardIntentsPanel() {
   }
 
   // 禁用查询不会清除历史缓存；静态预览必须同时隔离旧记录及其详情/刷新入口。
-  if (api.demoMode) return <Panel><PanelHeader eyebrow="AWARD INTENTS" title="发放指令" aside={<Badge tone="info">只读</Badge>} /><StateBanner tone="info" title="演示模式不查询真实发放指令" detail="连接营销服务后可按活动读取实际发放指令。" /></Panel>
+  if (api.demoMode) return <Panel><PanelHeader title="发放指令" aside={<Badge tone="info">只读</Badge>} /><StateBanner tone="info" title="演示模式不查询真实发放指令" detail="连接营销服务后可按活动读取实际发放指令。" /></Panel>
 
   return (
     <div id="tab-发放" role="tabpanel" className="award-intents-panels">
       <Panel>
-        <PanelHeader eyebrow="AWARD INTENTS" title="发放指令" aside={<Badge tone="info">只读</Badge>} />
+        <PanelHeader title="发放指令" aside={<Badge tone="info">只读</Badge>} />
         {!api.demoMode && (
           <label className="field award-campaign-field">
             <span>活动</span>
@@ -144,15 +145,15 @@ function AwardIntentRow({ item, expanded, onObserve }: { item: AwardIntentView; 
       <td><div className="row-actions row-actions--stack">
         {canObserve && <button className="row-action" type="button" aria-expanded={expanded} aria-controls={`award-fulfillment-${item.intentId}`} onClick={(event) => onObserve(event.currentTarget)}>查看发放结果</button>}
         <button className="row-action" type="button" onClick={() => void navigator.clipboard.writeText(item.sourceRequestId)}>
-          <Copy size={13} />复制 sourceRequestId
+          <Copy size={iconSize.inline} />复制 sourceRequestId
         </button>
         {orderHref ? (
           <a className="row-action" href={orderHref} target="_blank" rel="noreferrer">
-            <ExternalLink size={13} />打开权益订单
+            <ExternalLink size={iconSize.inline} />打开权益订单
           </a>
         ) : riskHref ? (
           <a className="row-action" href={riskHref} target="_blank" rel="noreferrer">
-            <ExternalLink size={13} />打开风控决策
+            <ExternalLink size={iconSize.inline} />打开风控决策
           </a>
         ) : item.status === DELIVERY_STATUS.DEAD ? (
           <span>未配置 BENEFIT_CONSOLE_ORIGIN，仅可复制 sourceRequestId</span>

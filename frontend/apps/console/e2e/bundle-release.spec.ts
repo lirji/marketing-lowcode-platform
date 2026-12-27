@@ -99,7 +99,7 @@ test('campaign bundle creation, scheduling, uncertain activation and whole rollb
   await expect(activate).toBeDisabled()
   await page.getByRole('button', { name: '准备运行端' }).click()
   await expect(activate).toBeEnabled()
-  await page.getByRole('button', { name: '计划生效时间', exact: true }).click()
+  await page.getByRole('button', { name: /^计划生效时间 .+ 北京时间$/ }).click()
   const picker = page.getByLabel('选择计划生效时间')
   await picker.locator('.rdp-button_next').click()
   await picker.locator('.rdp-day_button').first().click()

@@ -1,3 +1,4 @@
+import { tableSizes } from '../../components/layoutTokens'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { displayTimestamp } from '../../components/dateTime'
@@ -12,9 +13,9 @@ import { displayMinor, type AnalyticsRange } from './analyticsReport'
 const REPORT_CURRENCY = 'CNY'
 const cny = (minor: number | bigint) => `¥${displayMinor(minor)}`
 const COLUMNS = [
-  { label: '来源', width: 110 }, { label: '活动归属', width: 110 }, { label: '币种', width: 76 },
-  { label: '补贴确认', width: 148 }, { label: '退款或冲正', width: 148 }, { label: '净额', width: 148 },
-  { label: '账本流水数', width: 110 },
+  { label: '来源', width: tableSizes.reference }, { label: '活动归属', width: tableSizes.reference }, { label: '币种', width: tableSizes.compact },
+  { label: '补贴确认', width: tableSizes.money }, { label: '退款或冲正', width: tableSizes.money }, { label: '净额', width: tableSizes.money },
+  { label: '账本流水数', width: tableSizes.reference },
 ]
 
 function ledgerAmount(minor: string | undefined, currency: string) {

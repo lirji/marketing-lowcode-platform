@@ -82,7 +82,7 @@ export function ReferralOperationsPage() {
         title="邀请有礼运营台"
         description="参与人、邀请关系和奖励来自裂变主库只读查询。不显示主体原文，不把 BOUND、受理或 ACCEPTED 当成到账。异常汇总接口尚未交付。"
       />
-      {!live && <StateBanner tone="warn" title="演示模式" detail="DEMO_MODE 不会查询裂变主库。关闭后按活动读取真实参与、关系和奖励。" />}
+      {!live && <StateBanner tone="warn" title="演示模式" detail="连接营销服务后，可按活动查看参与、邀请关系和奖励。" />}
       {live && campaigns.isError && <StateBanner tone="error" title="活动列表加载失败" detail={problemDetail(campaigns.error)} />}
       <div className="action-bar toolbar">
         <label className="compact-select">

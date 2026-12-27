@@ -1,3 +1,4 @@
+import { iconSize } from '../../components/layoutTokens'
 import { RecordTable } from '../../components/RecordTable'
 import { FieldHint } from '../../components/FieldHint'
 import { Select } from '../../components/Select'
@@ -200,19 +201,19 @@ export function BenefitEditorPage() {
           : '写入 PUT /api/v1/benefits/{id}'
   const saveButton = (label: string) => (
     <Button tone="primary" disabled={saveBlocked} title={saveHint} onClick={() => save.mutate()}>
-      <Save size={15} />{label}
+      <Save size={iconSize.control} />{label}
     </Button>
   )
 
   return (
     <div className="workspace benefit-page">
       <PageHeader
-        eyebrow={`BENEFIT_POLICY · ${form.status}`}
+        eyebrow="资产与规则"
         title={form.name || '权益定义'}
         description="权益状态、资金来源、库存 bucket、退款与追回共同构成可对账的履约策略。"
         actions={(
           <>
-            <Button disabled title="历史版本列表尚未接入"><ArchiveRestore size={15} />历史版本</Button>
+            <Button disabled title="历史版本列表尚未接入"><ArchiveRestore size={iconSize.control} />历史版本</Button>
             {saveButton('保存策略')}
           </>
         )}
@@ -276,7 +277,7 @@ export function BenefitEditorPage() {
       <div className="benefit-layout">
         <div className="benefit-main">
           <Panel>
-            <PanelHeader eyebrow="SKU TEMPLATE" title="绑定权益模板" aside={<>{dirty && <Badge tone="warn">有未保存更改</Badge>}{saveButton('保存')}</>} />
+            <PanelHeader title="绑定权益模板" aside={<>{dirty && <Badge tone="warn">有未保存更改</Badge>}{saveButton('保存')}</>} />
             <SkuPickerField
               value={form.benefitSkuId}
               onChange={(benefitSkuId) => patch({ benefitSkuId })}
@@ -298,7 +299,7 @@ export function BenefitEditorPage() {
             </div>
           </Panel>
           <Panel>
-            <PanelHeader eyebrow="DEFINITION" title="权益定义" aside={<Badge tone={form.status === 'ACTIVE' ? 'good' : 'warn'}>{form.status}</Badge>} />
+            <PanelHeader title="权益定义" aside={<Badge tone={form.status === 'ACTIVE' ? 'good' : 'warn'}>{form.status}</Badge>} />
             <div className="form-grid">
               <label className="field"><span>名称</span><input value={form.name} onChange={(event) => patch({ name: event.target.value })} /></label>
               <label className="field">
@@ -342,7 +343,7 @@ export function BenefitEditorPage() {
             </div>
           </Panel>
           <Panel>
-            <PanelHeader eyebrow="FUNDING" title="出资与成本中心" aside={<Badge tone="good">合计 100%</Badge>} />
+            <PanelHeader title="出资与成本中心" aside={<Badge tone="good">合计 100%</Badge>} />
             <div className="funding-slider">
               <label>
                 <span>平台出资</span>
@@ -366,7 +367,7 @@ export function BenefitEditorPage() {
             </label>
           </Panel>
           <Panel>
-            <PanelHeader eyebrow="LIFECYCLE" title="状态与补偿策略" />
+            <PanelHeader title="状态与补偿策略" />
             <div className="lifecycle"><span>AVAILABLE</span><i>领取</i><span>CLAIMED</span><i>锁定</i><span>LOCKED</span><i>核销</i><span>REDEEMED</span></div>
             <div className="policy-grid">
               <label><input type="checkbox" checked={form.cancelUnlock} onChange={(event) => patch({ cancelUnlock: event.target.checked })} />取消订单自动解锁</label>
@@ -380,7 +381,7 @@ export function BenefitEditorPage() {
         </div>
         <aside>
           <Panel>
-            <PanelHeader eyebrow="RESOURCE GUARD" title="资源守恒" />
+            <PanelHeader title="资源守恒" />
             {account ? (
               <>
                 <div className="conservation">
@@ -403,7 +404,7 @@ export function BenefitEditorPage() {
             )}
           </Panel>
           <Panel>
-            <PanelHeader eyebrow="REGIONAL ESCROW" title="区域库存" />
+            <PanelHeader title="区域库存" />
             <EmptyState title="没有区域分桶接口" detail="账户只返回合计 fencing，不按华东/华北拆分。" />
           </Panel>
         </aside>

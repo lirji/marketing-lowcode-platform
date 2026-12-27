@@ -1,3 +1,4 @@
+import { iconSize, tableSizes } from '../../components/layoutTokens'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, FlaskConical, Plus, ShieldCheck, Trash2 } from 'lucide-react'
 import { Select } from '../../components/Select'
@@ -115,42 +116,42 @@ function DmnEditor() {
   }
 
   return <div className="workspace dmn-page">
-    <PageHeader eyebrow="DMN_DECISION_TABLE" title="DMN 决策表" description="配置字段与规则，检查覆盖范围，再用测试输入执行真实引擎试算。"
-      actions={<><Button disabled={!!busy || !canAnalyze} title={!canAnalyze ? '需要规则编译权限' : undefined} onClick={() => void run('analyze')}><ShieldCheck size={15} />{busy === 'analyze' ? '正在分析…' : '分析表格'}</Button><Button tone="primary" disabled={!!busy || !canEvaluate} title={!canEvaluate ? '需要规则试算权限' : undefined} onClick={() => void run('evaluate')}><FlaskConical size={15} />{busy === 'evaluate' ? '正在求值…' : '运行测试行'}</Button></>} />
+    <PageHeader eyebrow="资产与规则" title="DMN 决策表" description="配置字段与规则，检查覆盖范围，再用测试输入执行真实引擎试算。"
+      actions={<><Button disabled={!!busy || !canAnalyze} title={!canAnalyze ? '需要规则编译权限' : undefined} onClick={() => void run('analyze')}><ShieldCheck size={iconSize.control} />{busy === 'analyze' ? '正在分析…' : '分析表格'}</Button><Button tone="primary" disabled={!!busy || !canEvaluate} title={!canEvaluate ? '需要规则试算权限' : undefined} onClick={() => void run('evaluate')}><FlaskConical size={iconSize.control} />{busy === 'evaluate' ? '正在求值…' : '运行测试行'}</Button></>} />
     <DmnDraftStorage table={table} onRestore={restore} />
     {(!canAnalyze || !canEvaluate) && <StateBanner tone="warn" title="部分操作不可用" detail={[!canAnalyze && '分析需要规则编译权限', !canEvaluate && '试算需要规则试算权限'].filter(Boolean).join('；')} />}
     {error && <StateBanner tone="error" title="未完成计算" detail={error} />}
     {busy && <StateBanner tone="info" title="引擎计算中" detail="可以继续编辑；编辑后的草稿会忽略此次旧结果，请等待本次结束后重新计算。" />}
     <Panel>
-      <PanelHeader title="字段与命中策略" eyebrow="TABLE SCHEMA" />
+      <PanelHeader title="字段与命中策略" />
       <div className="action-bar dmn-toolbar"><label>命中策略<Select aria-label="命中策略" value={table.hitPolicy} onChange={(event) => edit({ ...table, hitPolicy: event.target.value as DmnTable['hitPolicy'] })}><option value="UNIQUE">UNIQUE · 唯一命中</option><option value="FIRST">FIRST · 首条命中</option></Select></label><Badge tone="info">最多 32 条规则</Badge></div>
       <p className="dmn-help">字段名仅用字母、数字、下划线，以字母或下划线开头。UNIQUE 要求最多命中一条；FIRST 按表格顺序取首条。</p>
       {DIRECTIONS.map((kind) => <div className="dmn-column-group" key={kind}>
         <RecordTable label={kind === DIRECTION.INPUTS ? '输入字段' : '输出字段'} columns={['方向', '字段名', '类型', '操作']} actions>
-          {table[kind].map((column, index) => <tr key={index}><td>{kind === DIRECTION.INPUTS ? '输入' : '输出'} {index + 1}</td><td><input aria-label={`${kind === DIRECTION.INPUTS ? '输入' : '输出'}字段 ${index + 1} 名称`} maxLength={32} value={column.name} onChange={(event) => changeColumn(kind, index, { name: event.target.value })} /></td><td><Select aria-label={`${kind === DIRECTION.INPUTS ? '输入' : '输出'}字段 ${index + 1} 类型`} value={column.type} onChange={(event) => changeColumn(kind, index, { type: event.target.value as DmnType })}>{DMN_TYPES.map((type) => <option key={type} value={type}>{TYPE_LABEL[type]}</option>)}</Select></td><td><Button tone="ghost" aria-label={`删除${kind === DIRECTION.INPUTS ? '输入' : '输出'}字段 ${index + 1}`} disabled={table[kind].length <= 1} onClick={() => removeColumn(kind, index)}><Trash2 size={14} />删除</Button></td></tr>)}
+          {table[kind].map((column, index) => <tr key={index}><td>{kind === DIRECTION.INPUTS ? '输入' : '输出'} {index + 1}</td><td><input aria-label={`${kind === DIRECTION.INPUTS ? '输入' : '输出'}字段 ${index + 1} 名称`} maxLength={32} value={column.name} onChange={(event) => changeColumn(kind, index, { name: event.target.value })} /></td><td><Select aria-label={`${kind === DIRECTION.INPUTS ? '输入' : '输出'}字段 ${index + 1} 类型`} value={column.type} onChange={(event) => changeColumn(kind, index, { type: event.target.value as DmnType })}>{DMN_TYPES.map((type) => <option key={type} value={type}>{TYPE_LABEL[type]}</option>)}</Select></td><td><Button tone="ghost" aria-label={`删除${kind === DIRECTION.INPUTS ? '输入' : '输出'}字段 ${index + 1}`} disabled={table[kind].length <= 1} onClick={() => removeColumn(kind, index)}><Trash2 size={iconSize.inline} />删除</Button></td></tr>)}
         </RecordTable>
-        <Button tone="ghost" disabled={table[kind].length >= MAX_COLUMNS} onClick={() => addColumn(kind)}><Plus size={14} />新增{kind === DIRECTION.INPUTS ? '输入' : '输出'}字段</Button>
+        <Button tone="ghost" disabled={table[kind].length >= MAX_COLUMNS} onClick={() => addColumn(kind)}><Plus size={iconSize.inline} />新增{kind === DIRECTION.INPUTS ? '输入' : '输出'}字段</Button>
       </div>)}
     </Panel>
     <Panel>
-      <PanelHeader title="规则表" eyebrow="RULES" aside={<Badge tone="info">{table.rules.length} / {MAX_RULES}</Badge>} />
+      <PanelHeader title="规则表" aside={<Badge tone="info">{table.rules.length} / {MAX_RULES}</Badge>} />
       <p className="dmn-help" id="dmn-cell-help">输入条件：- 表示不限；数字可填 100、&gt;= 100；文本填带双引号的值，如 &quot;VIP&quot;；布尔填 true 或 false。输出只填同类型字面量，不支持公式。数字合计最多 18 位数字、6 位小数。</p>
       <div className="dmn-scroll" role="region" aria-label="规则编辑表格" tabIndex={0}>
-        <table className="dmn-table" aria-label="规则编辑" style={{ minWidth: Math.max(720, (table.inputs.length + table.outputs.length) * 180 + 250) }}><thead><tr><th scope="col">#</th>{DIRECTIONS.flatMap((kind) => table[kind].map((column, index) => <th scope="col" key={`${kind}-${index}`} className={kind === DIRECTION.INPUTS ? 'input-column' : 'output-column'}><small>{kind === DIRECTION.INPUTS ? '输入' : '输出'} · {TYPE_LABEL[column.type]}</small>{column.name || `未命名字段 ${index + 1}`}</th>))}<th scope="col" className="dmn-row-actions">规则操作</th></tr></thead>
-          <tbody>{table.rules.map((row, index) => <tr key={rowKeys[index]}><td>{index + 1}</td>{DIRECTIONS.flatMap((kind) => row[kind].map((cell, column) => <td key={`${kind}-${column}`}><input aria-label={`规则 ${index + 1} ${kind === DIRECTION.INPUTS ? '输入' : '输出'} ${column + 1}`} aria-describedby="dmn-cell-help" value={cell} maxLength={256} onChange={(event) => edit({ ...table, rules: table.rules.map((item, rowIndex) => rowIndex === index ? { ...item, [kind]: item[kind].map((value, cellIndex) => cellIndex === column ? event.target.value : value) } : item) })} /></td>))}<td className="dmn-row-actions"><div className="dmn-actions"><Button tone="ghost" aria-label={`上移规则 ${index + 1}`} disabled={index === 0} onClick={() => moveRow(index, -1)}><ArrowUp size={14} /></Button><Button tone="ghost" aria-label={`下移规则 ${index + 1}`} disabled={index === table.rules.length - 1} onClick={() => moveRow(index, 1)}><ArrowDown size={14} /></Button><Button tone="ghost" aria-label={`删除规则 ${index + 1}`} disabled={table.rules.length <= 1} onClick={() => removeRow(index)}><Trash2 size={14} /></Button></div></td></tr>)}</tbody>
+        <table className="dmn-table" aria-label="规则编辑" style={{ minWidth: Math.max(tableSizes.decisionMinimum, (table.inputs.length + table.outputs.length) * tableSizes.decisionColumn + tableSizes.decisionActions) }}><thead><tr><th scope="col">#</th>{DIRECTIONS.flatMap((kind) => table[kind].map((column, index) => <th scope="col" key={`${kind}-${index}`} className={kind === DIRECTION.INPUTS ? 'input-column' : 'output-column'}><small>{kind === DIRECTION.INPUTS ? '输入' : '输出'} · {TYPE_LABEL[column.type]}</small>{column.name || `未命名字段 ${index + 1}`}</th>))}<th scope="col" className="dmn-row-actions">规则操作</th></tr></thead>
+          <tbody>{table.rules.map((row, index) => <tr key={rowKeys[index]}><td>{index + 1}</td>{DIRECTIONS.flatMap((kind) => row[kind].map((cell, column) => <td key={`${kind}-${column}`}><input aria-label={`规则 ${index + 1} ${kind === DIRECTION.INPUTS ? '输入' : '输出'} ${column + 1}`} aria-describedby="dmn-cell-help" value={cell} maxLength={256} onChange={(event) => edit({ ...table, rules: table.rules.map((item, rowIndex) => rowIndex === index ? { ...item, [kind]: item[kind].map((value, cellIndex) => cellIndex === column ? event.target.value : value) } : item) })} /></td>))}<td className="dmn-row-actions"><div className="dmn-actions"><Button tone="ghost" aria-label={`上移规则 ${index + 1}`} disabled={index === 0} onClick={() => moveRow(index, -1)}><ArrowUp size={iconSize.inline} /></Button><Button tone="ghost" aria-label={`下移规则 ${index + 1}`} disabled={index === table.rules.length - 1} onClick={() => moveRow(index, 1)}><ArrowDown size={iconSize.inline} /></Button><Button tone="ghost" aria-label={`删除规则 ${index + 1}`} disabled={table.rules.length <= 1} onClick={() => removeRow(index)}><Trash2 size={iconSize.inline} /></Button></div></td></tr>)}</tbody>
         </table>
       </div>
-      <Button tone="ghost" disabled={table.rules.length >= MAX_RULES} onClick={addRow}><Plus size={14} />新增规则行</Button>
+      <Button tone="ghost" disabled={table.rules.length >= MAX_RULES} onClick={addRow}><Plus size={iconSize.inline} />新增规则行</Button>
     </Panel>
     <Panel>
-      <PanelHeader eyebrow="STATIC ANALYSIS" title="Gap / Overlap" />
+      <PanelHeader title="规则缺口与重叠" />
       {!analysis ? <EmptyState title="尚未分析" detail="填写规则后点击「分析表格」。修改表格后需要重新分析。" /> : <>
         <StateBanner tone={analysis.valid ? 'success' : 'warn'} title={analysis.valid ? '引擎分析通过' : '存在规则问题'} detail={`覆盖缺口 ${analysis.gaps.length} 项，重叠 ${analysis.overlaps.length} 项；请结合引擎消息判断当前策略。`} />
         <DmnMessages messages={Array.from(new Set([...analysis.gaps, ...analysis.overlaps, ...analysis.messages]))} empty="引擎未报告其他问题。" />
       </>}
     </Panel>
     <Panel>
-      <PanelHeader eyebrow="TEST CASE" title="测试输入与结果" />
+      <PanelHeader title="测试输入与结果" />
       <div className="test-row">{table.inputs.map((column, index) => <label key={index}>{column.name || `输入字段 ${index + 1}`}<input aria-label={`测试输入 ${index + 1}`} aria-describedby="dmn-context-help" value={context[index]} maxLength={256} onChange={(event) => { revision.current++; setContext(context.map((value, i) => i === index ? event.target.value : value)); setEvaluation(undefined); setError('') }} /></label>)}</div>
       <p className="dmn-help" id="dmn-context-help">按字段类型填写：数字用十进制，布尔用 true / false，文本直接填写，不加引号。空文本有效。结果中的数字保留精确十进制文本。</p>
       {!evaluation ? <EmptyState title="尚未求值" detail="填写测试输入后点击「运行测试行」。" /> : <>

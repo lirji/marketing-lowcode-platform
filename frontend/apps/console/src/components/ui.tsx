@@ -1,3 +1,4 @@
+import { iconSize } from './layoutTokens'
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { runtimeConfig } from '../shared/config/runtime'
@@ -82,7 +83,7 @@ export function Modal({ title, description, children, onClose }: { title: string
       <section ref={card} className="modal-card" onMouseDown={(event) => event.stopPropagation()}>
         <header>
           <div><h2 id="modal-title">{title}</h2>{description && <p>{description}</p>}</div>
-          <button type="button" onClick={onClose} aria-label="关闭"><X size={18} /></button>
+          <button type="button" onClick={onClose} aria-label="关闭"><X size={iconSize.navigation} /></button>
         </header>
         {children}
       </section>

@@ -36,7 +36,7 @@ export function AudienceAssetList() {
   const bodyState = (page.isPending || searchPending) && live ? <div className="skeleton-list" aria-label="正在加载人群"><i /><i /></div>
     : initialError ? <><StateBanner tone="error" title="人群加载失败" detail={problemDetail(page.error)} /><Button onClick={() => void page.refetch()}>重试人群查询</Button></>
       : !items.length && !search ? <EmptyState title="没有人群定义" detail="当前租户尚无可见人群。请到 Audience Builder 保存后再刷新。" /> : undefined
-  return <Panel><PanelHeader eyebrow="AUDIENCE SEGMENTS" title="人群最新版本" />
+  return <Panel><PanelHeader title="人群最新版本" />
     <AssetTable label="人群" columns={['人群名称', '人群 ID', '版本', '规则指纹', '创建时间', '状态']} rows={rows}
       search={{ value: query, onChange: setQuery, onRefresh: () => { void page.refetch() }, busy: page.isFetching || searchPending, countKnown: !searchPending && Boolean(page.data) }} bodyState={bodyState}
       editHref={auth.hasPermission('audience:write') ? row => `/designers/audience?segmentId=${encodeURIComponent(row[1])}` : undefined} />

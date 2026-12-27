@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 
 async function chooseDay(page: Page, label: string, day: number) {
-  await page.getByRole('button', { name: label, exact: true }).click()
+  await page.getByRole('button', { name: new RegExp(`^${label} .+ 北京时间$`) }).click()
   const picker = page.getByRole('dialog', { name: `选择${label}` })
   await picker.locator('.rdp-day_button').filter({ hasText: new RegExp(`^${day}$`) }).click()
   await picker.getByRole('button', { name: '确认时间' }).click()

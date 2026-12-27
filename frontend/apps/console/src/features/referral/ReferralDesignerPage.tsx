@@ -1,3 +1,4 @@
+import { iconSize } from '../../components/layoutTokens'
 import { CAMPAIGN_TYPE, isKnownCampaignType } from '../../shared/model/campaignType'
 import { displayTimestamp } from '../../components/dateTime'
 import { RecordTable, RecordTime } from '../../components/RecordTable'
@@ -205,7 +206,7 @@ export function ReferralDesignerPage() {
   const errors = fieldErrors
   const actionError = saveMutation.error ?? validateMutation.error ?? simulateMutation.error
   const catalogError = benefits.isError ? catalogProblemDetail(benefits.error, auth.tenantId) : skus.isError ? catalogProblemDetail(skus.error, auth.tenantId) : undefined
-  const eyebrow = `${REFERRAL_POLICY_DIALECT}${campaignId ? ` · ${campaignId}` : ''}`
+  const eyebrow = campaignId ? `活动 ID · ${campaignId}` : '低代码设计'
   const designerTitle = '邀请有礼设计器'
   const statusLabel = {
     saved: savedVersion ? '已保存' : undefined,
@@ -238,15 +239,15 @@ export function ReferralDesignerPage() {
       actions={(
         <>
           <Button onClick={() => saveMutation.mutate()} disabled={!live || saveMutation.isPending} title={live ? '写入控制面定义' : '演示模式或未绑定活动不可保存'}>
-            <Save size={15} />保存
+            <Save size={iconSize.control} />保存
           </Button>
           <Button onClick={() => validateMutation.mutate()} disabled={!live || validateMutation.isPending} title={live ? '调用控制面校验' : '演示模式不可执行'}>
-            <CheckCircle2 size={15} />校验
+            <CheckCircle2 size={iconSize.control} />校验
           </Button>
           <Button onClick={() => simulateMutation.mutate()} disabled={!live || simulateMutation.isPending} title={live ? '无副作用仿真' : '演示模式不可执行'}>
-            <FlaskConical size={15} />仿真
+            <FlaskConical size={iconSize.control} />仿真
           </Button>
-          <Button tone="primary" disabled title="REFERRAL_RELEASE_NOT_AVAILABLE：裂变发布链未接通"><Send size={15} />提交审核</Button>
+          <Button tone="primary" disabled title="REFERRAL_RELEASE_NOT_AVAILABLE：裂变发布链未接通"><Send size={iconSize.control} />提交审核</Button>
         </>
       )}
       notices={<>
@@ -353,7 +354,7 @@ export function ReferralDesignerPage() {
 
         <aside className="designer-content">
           <Panel>
-            <PanelHeader title="无副作用仿真" eyebrow="SIMULATED_INPUT" />
+            <PanelHeader title="无副作用仿真" />
             <p className="referral-copy">以下输入全部按字符串提交。仿真不会写参与人、不会发奖。validCount 必须是本次假设后的人数，前端不会累加。</p>
             <div className="form-grid">
               <FactField label="绑定时间" hint="邀请关系建立的时间，用于计算绑定期限。" kind="time" value={facts.boundAt} error={errorOf(factErrors, 'boundAt')} onChange={(value) => setFacts((current) => ({ ...current, boundAt: value }))} />
@@ -463,21 +464,21 @@ function RewardSection({
   return (
     <>
       <Panel>
-        <PanelHeader title="邀请人逐人奖" aside={<Button onClick={() => onAdd(emptyReward({ role: 'INVITER', mode: 'PER_RELATION', threshold: '1' }))}><Plus size={14} />添加</Button>} />
+        <PanelHeader title="邀请人逐人奖" aside={<Button onClick={() => onAdd(emptyReward({ role: 'INVITER', mode: 'PER_RELATION', threshold: '1' }))}><Plus size={iconSize.inline} />添加</Button>} />
         {inviter.length === 0 && <p className="muted">未配置。不要预填示例券。</p>}
         {inviter.map(({ item, index }) => (
           <RewardCard key={item.key} index={index} reward={item} errors={errors} benefits={benefits} skus={skus} loading={loading} catalogError={catalogError} onPatch={onPatch} onRemove={onRemove} />
         ))}
       </Panel>
       <Panel>
-        <PanelHeader title="被邀请人奖" aside={<Button onClick={() => onAdd(emptyReward({ role: 'INVITEE', mode: 'PER_RELATION', threshold: '1' }))}><Plus size={14} />添加</Button>} />
+        <PanelHeader title="被邀请人奖" aside={<Button onClick={() => onAdd(emptyReward({ role: 'INVITEE', mode: 'PER_RELATION', threshold: '1' }))}><Plus size={iconSize.inline} />添加</Button>} />
         {invitee.length === 0 && <p className="muted">未配置。双方奖励独立，不要求另一方已履约。</p>}
         {invitee.map(({ item, index }) => (
           <RewardCard key={item.key} index={index} reward={item} errors={errors} benefits={benefits} skus={skus} loading={loading} catalogError={catalogError} onPatch={onPatch} onRemove={onRemove} />
         ))}
       </Panel>
       <Panel>
-        <PanelHeader title="阶梯奖励" aside={<Button onClick={() => onAdd(emptyReward({ role: 'INVITER', mode: 'MILESTONE', threshold: '' }))}><Plus size={14} />添加档位</Button>} />
+        <PanelHeader title="阶梯奖励" aside={<Button onClick={() => onAdd(emptyReward({ role: 'INVITER', mode: 'MILESTONE', threshold: '' }))}><Plus size={iconSize.inline} />添加档位</Button>} />
         {milestones.length === 0 && <p className="muted">不预填 3/5 人档。阶梯仅属于邀请人。</p>}
         {milestones.map(({ item, index }) => (
           <RewardCard key={item.key} index={index} reward={item} errors={errors} benefits={benefits} skus={skus} loading={loading} catalogError={catalogError} onPatch={onPatch} onRemove={onRemove} />
@@ -555,7 +556,7 @@ function RewardCard({
           {errorOf(errors, `${prefix}.skuVersion`) && <small className="referral-field-error">{errorOf(errors, `${prefix}.skuVersion`)}</small>}
         </div>
       </div>
-      <Button className="referral-remove" onClick={() => onRemove(index)}><Trash2 size={14} />移除</Button>
+      <Button className="referral-remove" onClick={() => onRemove(index)}><Trash2 size={iconSize.inline} />移除</Button>
     </div>
   )
 }

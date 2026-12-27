@@ -1,3 +1,4 @@
+import { iconSize } from '../../components/layoutTokens'
 import { displayDiagnosticJson } from '../../components/dateTime'
 import { RecordTable, RecordTime } from '../../components/RecordTable'
 import { FieldHint } from '../../components/FieldHint'
@@ -52,7 +53,7 @@ export function OperationsPage() {
     else next.delete('tab')
     setParams(next, { replace: true })
   }
-  return <div className="workspace operations-page"><PageHeader eyebrow="运营与客服" title="运营与客服" description="决策、报价、权益预占、旅程、触达与转化轨迹默认脱敏，并保留稳定原因码。" actions={<Button disabled title="敏感字段访问需独立工单接口"><ShieldCheck size={15} />敏感字段访问</Button>} /><DemoBanner /><PageTabs label="运营查询分类" items={visibleTabs.map((tab) => ({ value: tab, label: tab }))} value={current} onChange={selectTab}>
+  return <div className="workspace operations-page"><PageHeader eyebrow="运营与客服" title="运营与客服" description="决策、报价、权益预占、旅程、触达与转化轨迹默认脱敏，并保留稳定原因码。" actions={<Button disabled title="敏感字段访问需独立工单接口"><ShieldCheck size={iconSize.control} />敏感字段访问</Button>} /><DemoBanner /><PageTabs label="运营查询分类" items={visibleTabs.map((tab) => ({ value: tab, label: tab }))} value={current} onChange={selectTab}>
     {current === '全链路查询' && <TraceSearch postingScope={auth.hasPermission('funding:reconcile') ? releaseScopeKey(auth) : undefined}
       initialKind={params.get('traceKind') === ORDER_TRACE_KIND ? ORDER_TRACE_KIND : 'request'} />}
     {current === 'Journey 实例' && <JourneyInstances />}
@@ -91,7 +92,7 @@ export function TraceSearch({ initialKind = 'request', postingScope }: {
         setKind(event.target.value as TraceQueryKind)
         trace.reset()
       }}>{Object.entries(traceQueries).map(([value, query]) => <option key={value} value={value}>{query.label}</option>)}</Select></label>
-      <label><Search size={16} /><span className="sr-only">查询值</span><input placeholder={traceQueries[kind].placeholder} aria-describedby="trace-search-hint" value={searchId} onChange={(event) => setSearchId(event.target.value)} onKeyDown={(event) => event.key === 'Enter' && runSearch()} /></label>
+      <label><Search size={iconSize.control} /><span className="sr-only">查询值</span><input placeholder={traceQueries[kind].placeholder} aria-describedby="trace-search-hint" value={searchId} onChange={(event) => setSearchId(event.target.value)} onKeyDown={(event) => event.key === 'Enter' && runSearch()} /></label>
       <Button tone="primary" onClick={runSearch} disabled={!searchId.trim()}>查询</Button>
     </div><FieldHint id="trace-search-hint">{traceQueries[kind].hint} 按完整 ID 精确查询。</FieldHint></Panel>
     {trace.isPending && <StateBanner tone="info" title="正在查询轨迹" detail={`正在查询 ${trace.variables.id}，请稍候。`} />}
@@ -109,12 +110,12 @@ function TraceResult({ requestId, live, posting }: {
   requestId: string; live: TraceView; posting?: { postingScope: string; postingOrderId: string }
 }) {
   const events = (live.events ?? []).map((event) => [event.at ?? live.createdAt ?? '', event.type, event.title ?? event.type, event.detail ?? ''])
-  return <div className="trace-layout"><Panel><PanelHeader eyebrow="TRACE" title="营销轨迹" aside={posting
+  return <div className="trace-layout"><Panel><PanelHeader title="营销轨迹" aside={posting
     ? <Link className="button secondary" to="/operations?tab=funding" state={posting}>查看该订单补贴流水</Link>
-    : <Badge tone="good">API</Badge>} /><div className="trace-id"><span>Request</span><code>{live.requestId ?? requestId}</code><button type="button" aria-label="复制 Request ID" onClick={() => void navigator.clipboard.writeText(live.requestId ?? requestId)}><Copy size={13} /></button><span>Subject</span><code>{live.maskedSubject ?? '—'}</code></div>
-    <dl className="trace-summary"><div><dt>{live.businessNo ? '报价单号' : '轨迹编号'}</dt><dd>{live.businessNo ?? live.traceId ?? '—'}{live.businessNo && <button type="button" aria-label="复制报价单号" onClick={() => void navigator.clipboard.writeText(live.businessNo!)}><Copy size={13} /></button>}</dd></div><div><dt>Generation</dt><dd>{live.generation ?? '—'}</dd></div><div><dt>耗时</dt><dd>{live.durationMicros != null ? `${(live.durationMicros / 1000).toFixed(1)}ms` : '—'}</dd></div><div><dt>Terms</dt><dd>{live.termsVersion || '未提供'}</dd></div></dl>
+    : <Badge tone="good">API</Badge>} /><div className="trace-id"><span>Request</span><code>{live.requestId ?? requestId}</code><button type="button" aria-label="复制 Request ID" onClick={() => void navigator.clipboard.writeText(live.requestId ?? requestId)}><Copy size={iconSize.inline} /></button><span>Subject</span><code>{live.maskedSubject ?? '—'}</code></div>
+    <dl className="trace-summary"><div><dt>{live.businessNo ? '报价单号' : '轨迹编号'}</dt><dd>{live.businessNo ?? live.traceId ?? '—'}{live.businessNo && <button type="button" aria-label="复制报价单号" onClick={() => void navigator.clipboard.writeText(live.businessNo!)}><Copy size={iconSize.inline} /></button>}</dd></div><div><dt>Generation</dt><dd>{live.generation ?? '—'}</dd></div><div><dt>耗时</dt><dd>{live.durationMicros != null ? `${(live.durationMicros / 1000).toFixed(1)}ms` : '—'}</dd></div><div><dt>Terms</dt><dd>{live.termsVersion || '未提供'}</dd></div></dl>
     {events.length === 0 ? <EmptyState title="没有逐步事件" detail="当前轨迹只有摘要字段，events 为空。" /> : <RecordTable label="轨迹事件" columns={['事件时间（北京时间）', '事件类型', '事件标题', '事件详情']}>{events.map(([time, type, title, detail], index) => <tr key={`${index}-${type}`}><td><RecordTime value={time} /></td><td>{type}</td><td>{title}</td><td>{detail || '—'}</td></tr>)}</RecordTable>}
-  </Panel><aside><Panel><PanelHeader eyebrow="DECISION EXPLAIN" title="候选与裁决" /><pre className="trace-json">{displayDiagnosticJson({ candidates: live.candidates ?? {}, pricing: live.pricing ?? {} })}</pre></Panel></aside></div>
+  </Panel><aside><Panel><PanelHeader title="候选与裁决" /><pre className="trace-json">{displayDiagnosticJson({ candidates: live.candidates ?? {}, pricing: live.pricing ?? {} })}</pre></Panel></aside></div>
 }
 
 function JourneyInstances() {
@@ -123,11 +124,11 @@ function JourneyInstances() {
   const lookup = useMutation({ mutationFn: api.enrollment })
   if (api.demoMode) return <PreviewPanel title="Journey 实例" />
   const items = lookup.data ? [lookup.data] : (list.data ?? [])
-  return <Panel><PanelHeader eyebrow="ENROLLMENTS" title="Journey 实例" aside={<Button onClick={() => void list.refetch()} disabled={list.isFetching}><RefreshCw size={14} />刷新</Button>} />
-    <div className="lookup"><label><Search size={16} /><span className="sr-only">旅程实例 ID（Enrollment ID）</span><input value={enrollmentId} onChange={(event) => setEnrollmentId(event.target.value)} aria-describedby="enrollment-search-hint" placeholder="填写完整旅程实例 ID" /></label><Button tone="primary" onClick={() => lookup.mutate(enrollmentId.trim())} disabled={!enrollmentId.trim() || lookup.isPending}>查询</Button></div><FieldHint id="enrollment-search-hint">对应下方列表的旅程实例 ID，填写完整值可精确查询该条记录。</FieldHint>
+  return <Panel><PanelHeader title="Journey 实例" aside={<Button onClick={() => void list.refetch()} disabled={list.isFetching}><RefreshCw size={iconSize.inline} />刷新</Button>} />
+    <div className="lookup"><label><Search size={iconSize.control} /><span className="sr-only">旅程实例 ID（Enrollment ID）</span><input value={enrollmentId} onChange={(event) => setEnrollmentId(event.target.value)} aria-describedby="enrollment-search-hint" placeholder="填写完整旅程实例 ID" /></label><Button tone="primary" onClick={() => lookup.mutate(enrollmentId.trim())} disabled={!enrollmentId.trim() || lookup.isPending}>查询</Button></div><FieldHint id="enrollment-search-hint">对应下方列表的旅程实例 ID，填写完整值可精确查询该条记录。</FieldHint>
     {list.isError && <StateBanner tone="error" title="实例列表加载失败" detail={problemDetail(list.error)} />}
     {lookup.isError && <StateBanner tone="error" title="实例查询失败" detail={problemDetail(lookup.error)} />}
-    {items.length === 0 ? <EmptyState title="没有 Journey 实例" detail="列表来自 GET /api/v1/enrollments；也可按 enrollmentId 点查。" /> : <RecordTable label="Journey 实例" columns={['旅程 ID', '旅程实例 ID', '当前节点 ID', '状态', '旅程版本', '主体标识（脱敏）', '是否重复', '投影时间（北京时间）']}>
+    {items.length === 0 ? <EmptyState title="没有 Journey 实例" detail="可输入旅程实例 ID 查询单条记录。" /> : <RecordTable label="Journey 实例" columns={['旅程 ID', '旅程实例 ID', '当前节点 ID', '状态', '旅程版本', '主体标识（脱敏）', '是否重复', '投影时间（北京时间）']}>
       {items.map((item) => <tr key={item.enrollmentId}><td>{item.journeyId}</td><td>{item.businessNo ?? item.enrollmentId}</td><td>{item.currentNodeId ?? '—'}</td><td><Badge tone={item.status === 'FAILED' ? 'danger' : item.status === 'COMPLETED' ? 'good' : 'info'}>{item.status}</Badge></td><td>{item.journeyVersion}</td><td>{mask(item.subjectToken)}</td><td>{item.duplicate === undefined ? '未知' : item.duplicate ? '是' : '否'}</td><td><RecordTime value={item.projectedAt} /></td></tr>)}
     </RecordTable>}
   </Panel>
@@ -139,8 +140,8 @@ function ContactAttempts() {
   const lookup = useMutation({ mutationFn: api.contact })
   if (api.demoMode) return <PreviewPanel title="触达记录" />
   const items = lookup.data ? [lookup.data] : (list.data ?? [])
-  return <Panel><PanelHeader eyebrow="CONTACT ATTEMPTS" title="触达投递记录" aside={<Button onClick={() => void list.refetch()} disabled={list.isFetching}><RefreshCw size={14} />刷新</Button>} />
-    <div className="lookup"><label><Search size={16} /><span className="sr-only">触达编号</span><input value={contactKey} onChange={(event) => setContactKey(event.target.value)} aria-describedby="contact-search-hint" placeholder="填写完整触达编号" /></label><Button tone="primary" onClick={() => lookup.mutate(contactKey.trim())} disabled={!contactKey.trim() || lookup.isPending}>查询</Button></div><FieldHint id="contact-search-hint">可使用触达编号、原触达编号或渠道请求键精确查询。</FieldHint>
+  return <Panel><PanelHeader title="触达投递记录" aside={<Button onClick={() => void list.refetch()} disabled={list.isFetching}><RefreshCw size={iconSize.inline} />刷新</Button>} />
+    <div className="lookup"><label><Search size={iconSize.control} /><span className="sr-only">触达编号</span><input value={contactKey} onChange={(event) => setContactKey(event.target.value)} aria-describedby="contact-search-hint" placeholder="填写完整触达编号" /></label><Button tone="primary" onClick={() => lookup.mutate(contactKey.trim())} disabled={!contactKey.trim() || lookup.isPending}>查询</Button></div><FieldHint id="contact-search-hint">可使用触达编号、原触达编号或渠道请求键精确查询。</FieldHint>
     {list.isError && <StateBanner tone="error" title="触达列表加载失败" detail={problemDetail(list.error)} />}
     {lookup.isError && <StateBanner tone="error" title="触达查询失败" detail={problemDetail(lookup.error)} />}
     {items.length === 0 ? <EmptyState title="没有触达记录" detail="可按完整编号查询历史触达。" /> : <RecordTable label="触达记录" columns={['触达编号', '状态', '服务商响应码', '服务商请求 ID', '更新时间（北京时间）']}>
@@ -164,7 +165,7 @@ function DeadLetters() {
   if (api.demoMode) return <PreviewPanel title="隔离消息" />
   return <>
     {items.isError && <StateBanner tone="error" title="隔离区加载失败" detail={problemDetail(items.error)} />}
-    <Panel><PanelHeader eyebrow="DLQ & QUARANTINE" title="隔离消息" aside={<Button onClick={() => void items.refetch()} disabled={items.isFetching}><RefreshCw size={14} />刷新</Button>} />
+    <Panel><PanelHeader title="隔离消息" aside={<Button onClick={() => void items.refetch()} disabled={items.isFetching}><RefreshCw size={iconSize.inline} />刷新</Button>} />
       <form className="lookup" onSubmit={(event) => { event.preventDefault(); setFilter(number.trim()); receipt.reset() }}>
         <input aria-label="隔离编号或回执号" placeholder="输入完整隔离编号或回执号" value={number} onChange={(event) => setNumber(event.target.value)} />
         <Button tone="primary" type="submit">筛选隔离消息</Button>
@@ -198,13 +199,13 @@ export function ReconciliationPanel() {
   if (reconcile.isError) return <StateBanner tone="error" title="对账失败" detail={problemDetail(reconcile.error)} />
   if (!reconcile.data) return <EmptyState title="正在核对资金守恒" detail="读取 /api/v1/funding/reconciliation。" />
   return <Panel className="reconciliation-report">
-    <PanelHeader eyebrow="LEDGER RECONCILIATION" title={reconcile.data.balanced ? '本货主资金守恒成立' : '存在不变量差异'} aside={<Badge tone={reconcile.data.balanced ? 'good' : 'danger'}>{reconcile.data.balanced ? 'PASS' : `${reconcile.data.violations.length} VIOLATIONS`}</Badge>} />
+    <PanelHeader eyebrow="账本核对" title={reconcile.data.balanced ? '本货主资金守恒成立' : '存在不变量差异'} aside={<Badge tone={reconcile.data.balanced ? 'good' : 'danger'}>{reconcile.data.balanced ? 'PASS' : `${reconcile.data.violations.length} VIOLATIONS`}</Badge>} />
     <dl className="reconciliation-summary">
       <div><dt>Ledger movement</dt><dd>{reconcile.data.ledgerMovement ?? '—'}</dd></div>
       <div><dt>核对时间（北京时间）</dt><dd><RecordTime value={reconcile.data.checkedAt} /></dd></div>
     </dl>
     {reconcile.data.violations.length > 0
-      ? <ol className="reconciliation-violations" aria-label="全部对账差异">{reconcile.data.violations.map((violation, index) => <li key={`${index}-${violation}`}><TriangleAlert size={15} /><span>{violation}</span></li>)}</ol>
+      ? <ol className="reconciliation-violations" aria-label="全部对账差异">{reconcile.data.violations.map((violation, index) => <li key={`${index}-${violation}`}><TriangleAlert size={iconSize.control} /><span>{violation}</span></li>)}</ol>
       : <StateBanner tone="success" title="未发现差异" detail="本次校验返回 violations=[]。" />}
     <p className="reconciliation-footnote">有差异请按业务键到权益账本或流程实例继续排查；对账只报告差异，不执行补发。</p>
   </Panel>

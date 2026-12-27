@@ -31,13 +31,13 @@ export function JourneyDesignerPage() {
     demoVersion: JOURNEY_UNBOUND_VERSION,
   })
   if (campaignId && !api.demoMode && !campaigns.data?.some((item) => item.id === campaignId && isKnownCampaignType(item.campaignType))) {
-    return <DesignerWorkspace eyebrow={DIALECT} title={DESIGNER_TITLE} notices={
+    return <DesignerWorkspace eyebrow="低代码设计" title={DESIGNER_TITLE} notices={
       <StateBanner tone={campaigns.isError ? 'error' : 'info'} title={campaigns.isPending ? '正在确认活动类型' : '无法确认活动类型'} detail="取得当前活动的真实类型后才能编辑，请返回活动列表刷新后重试。"
         action={<Link className="button secondary" to="/campaigns">返回计划与活动</Link>} />
     } />
   }
   if (campaigns.data?.find((item) => item.id === campaignId)?.campaignType === CAMPAIGN_TYPE.REFERRAL) {
-    return <DesignerWorkspace eyebrow={DIALECT} title={DESIGNER_TITLE} notices={
+    return <DesignerWorkspace eyebrow="低代码设计" title={DESIGNER_TITLE} notices={
       <StateBanner tone="info" title="此活动属于邀请有礼" detail="请使用邀请有礼规则设计器，标准 Offer / Journey 不适用于该活动。"
         action={<Link className="button secondary" to={`/designers/referral?campaignId=${encodeURIComponent(campaignId ?? '')}`}>打开邀请有礼设计器</Link>} />
     } />

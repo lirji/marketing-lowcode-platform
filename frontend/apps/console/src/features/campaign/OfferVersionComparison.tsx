@@ -1,3 +1,4 @@
+import { tableSizes } from '../../components/layoutTokens'
 import { useRef, useState, type FormEvent } from 'react'
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
 import { DateTimePicker } from '../../components/DateTimePicker'
@@ -139,9 +140,9 @@ function ComparisonResults({ result, scenarios }: { result: OfferComparison; sce
   const after = `v${result.candidateVersion}`
   const changed = result.rows.filter(row => row.baseline.payableMinor !== row.candidate.payableMinor).length
   const columns = [
-    { label: '场景', width: 80 }, { label: '订单金额', width: 104 }, { label: '应付差额', width: 104 },
-    { label: `基准 ${before} 命中`, width: 146 }, { label: `${before} 优惠`, width: 100 }, { label: `${before} 应付`, width: 102 },
-    { label: `候选 ${after} 命中`, width: 146 }, { label: `${after} 优惠`, width: 100 }, { label: `${after} 应付`, width: 102 },
+    { label: '场景', width: tableSizes.scenario }, { label: '订单金额', width: tableSizes.amount }, { label: '应付差额', width: tableSizes.amount },
+    { label: `基准 ${before} 命中`, width: tableSizes.timestamp }, { label: `${before} 优惠`, width: tableSizes.count }, { label: `${before} 应付`, width: tableSizes.payable },
+    { label: `候选 ${after} 命中`, width: tableSizes.timestamp }, { label: `${after} 优惠`, width: tableSizes.count }, { label: `${after} 应付`, width: tableSizes.payable },
   ]
   return <div className="offer-comparison-results">
     <p role="status">{result.rows.length} 个场景完成对比，{changed} 个场景的应付金额有变化。应付差额为候选减基准。</p>

@@ -31,7 +31,7 @@ export function AwardFulfillmentPanel({ intentId, onClose }: { intentId: string;
     if (value) void client.invalidateQueries({ queryKey: ['award-intents'] })
   }, [client, value])
   return <section id={`award-fulfillment-${intentId}`} ref={region} tabIndex={-1} aria-label="发放结果详情" className="award-fulfillment-region"><Panel>
-    <PanelHeader eyebrow="FULFILLMENT" title="发放结果" aside={<Button onClick={onClose}>关闭结果</Button>} />
+    <PanelHeader title="发放结果" aside={<Button onClick={onClose}>关闭结果</Button>} />
     <p>指令 ID：{intentId}</p>
     <p>以下显示最近一次成功查询的结果。权益中心受理后仍需核验发放，后续补偿或撤销可能使结果变化。</p>
     {query.isPending && <p role="status">正在读取查询记录…</p>}

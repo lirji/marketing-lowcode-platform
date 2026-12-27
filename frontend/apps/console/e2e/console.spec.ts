@@ -3,6 +3,11 @@ import { expect, test } from '@playwright/test'
 test('operators can reach core workbenches by menu or keyboard search', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: '查看当前运营数据' })).toBeVisible()
+  await page.keyboard.press('Tab')
+  const skip = page.getByRole('button', { name: '跳到工作区' })
+  await expect(skip).toBeFocused()
+  await skip.press('Enter')
+  await expect(page.locator('#workspace-content')).toBeFocused()
   const trigger = page.getByRole('button', { name: '打开菜单' })
   if (await trigger.isVisible()) {
     await expect(page.getByRole('navigation', { name: '主导航' })).toHaveCount(0)

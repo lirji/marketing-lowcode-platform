@@ -1,3 +1,4 @@
+import { iconSize } from '../components/layoutTokens'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Building2, ChevronDown, ClipboardCheck, Command, Menu, Search, X } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -112,6 +113,7 @@ export function AppShell() {
 
   return (
     <div className="app-shell">
+      <button className="skip-content" type="button" disabled={navOpen || searchOpen} onClick={() => document.getElementById('workspace-content')?.focus()}>跳到工作区</button>
       <aside id="console-navigation" inert={searchOpen} role={navOpen ? 'dialog' : undefined} aria-modal={navOpen || undefined} aria-label={navOpen ? '工作台菜单' : undefined} className={`sidebar ${navOpen ? 'open' : ''}`} onKeyDown={event => {
         if (!navOpen) return
         if (event.key === 'Escape') { event.preventDefault(); setNavOpen(false); return }
@@ -120,14 +122,14 @@ export function AppShell() {
         if (event.shiftKey && event.target === navClose.current && lastLink) { event.preventDefault(); lastLink.focus() }
         if (!event.shiftKey && (event.target === lastLink || !lastLink)) { event.preventDefault(); navClose.current?.focus() }
       }}>
-        <div className="brand"><span className="brand-mark" aria-hidden="true">M</span><span><strong>Meridian</strong><small>营销中枢</small></span><button ref={navClose} className="mobile-close" type="button" onClick={() => setNavOpen(false)} aria-label="关闭菜单"><X size={18} /></button></div>
+        <div className="brand"><span className="brand-mark" aria-hidden="true">M</span><span><strong>Meridian</strong><small>营销中枢</small></span><button ref={navClose} className="mobile-close" type="button" onClick={() => setNavOpen(false)} aria-label="关闭菜单"><X size={iconSize.navigation} /></button></div>
         <nav aria-label="主导航">
           {visibleNav.map((group) => (
             <div className="nav-group" key={group.label}>
               <p className="nav-label">{group.label}</p>
               {group.items.map(({ label, path, icon: Icon }) => (
                 <NavLink end={path === '/'} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`} to={path} key={path} aria-label={label} title={label}>
-                  <Icon size={17} aria-hidden="true" /><span>{label}</span>
+                  <Icon size={iconSize.navigation} aria-hidden="true" /><span>{label}</span>
                   {path === '/governance' && openApprovals > 0 && <b className="nav-badge">{openApprovalLabel}</b>}
                 </NavLink>
               ))}
@@ -145,24 +147,27 @@ export function AppShell() {
       {navOpen && <button className="nav-backdrop" type="button" tabIndex={-1} aria-hidden="true" onClick={() => setNavOpen(false)} />}
       <main inert={navOpen || searchOpen}>
         <header className="topbar">
-          <button ref={menuTrigger} className="mobile-menu" type="button" aria-label="打开菜单" aria-controls="console-navigation" aria-expanded={navOpen} onClick={() => setNavOpen(true)}><Menu size={19} /></button>
+          <button ref={menuTrigger} className="mobile-menu" type="button" aria-label="打开菜单" aria-controls="console-navigation" aria-expanded={navOpen} onClick={() => setNavOpen(true)}><Menu size={iconSize.menu} /></button>
           <div className="tenant-switch" title="业务租户是货主。创建活动只能看见同一货主已投放的商品。切换需重新登录。">
-            <span className="scope-icon"><Building2 size={17} aria-hidden="true" /></span><div className="scope-info"><strong title={auth.tenantId}>业务租户 · {auth.tenantId || '未声明'}</strong><small title={`${orgLabel} · ${shopLabel}`}>{orgLabel} · {shopLabel}</small></div>
+            <span className="scope-icon"><Building2 size={iconSize.navigation} aria-hidden="true" /></span><div className="scope-info"><strong title={auth.tenantId}>业务租户 · {auth.tenantId || '未声明'}</strong><small title={`${orgLabel} · ${shopLabel}`}>{orgLabel} · {shopLabel}</small></div>
           </div>
-          <button ref={searchTrigger} className="global-search" type="button" aria-label="搜索模块" aria-haspopup="dialog" onClick={() => { setQuery(''); setSearchOpen(true) }}><Search size={17} aria-hidden="true" /><span>搜索模块…</span><kbd aria-hidden="true"><Command size={11} /> K</kbd></button>
+          <button ref={searchTrigger} className="global-search" type="button" aria-haspopup="dialog" onClick={() => { setQuery(''); setSearchOpen(true) }}><Search size={iconSize.navigation} aria-hidden="true" /><span>搜索模块</span><kbd aria-hidden="true"><Command size={iconSize.shortcut} /> K</kbd></button>
           {canOpenGovernance && <button className="icon-button" type="button" aria-label={openApprovals > 0 ? `${openApprovalLabel} 条可见待审核` : '审核与风险'} title="审核与风险" onClick={() => navigate('/governance')}>
-            <ClipboardCheck size={18} />
+            <ClipboardCheck size={iconSize.navigation} />
             {openApprovals > 0 && <i />}
           </button>}
-          <button className="profile" type="button" onClick={() => setLogoutOpen(true)} title="账户" aria-label="账户">
-            <span>{auth.displayName.slice(0, 1)}</span>
+          <button className="profile" type="button" onClick={() => setLogoutOpen(true)} title="账户">
+            <b className="sr-only">账户</b>
+            <span aria-hidden="true">{auth.displayName.slice(0, 1)}</span>
             <div><strong>{auth.displayName}</strong><small>{auth.subject || '未登录'}</small></div>
-            <ChevronDown size={14} />
+            <ChevronDown size={iconSize.inline} />
           </button>
         </header>
-        <ErrorBoundary tenantId={auth.tenantId} actorId={auth.subject}>
-          <Outlet />
-        </ErrorBoundary>
+        <div id="workspace-content" tabIndex={-1}>
+          <ErrorBoundary tenantId={auth.tenantId} actorId={auth.subject}>
+            <Outlet />
+          </ErrorBoundary>
+        </div>
       </main>
       {searchOpen && (
         <div className="modal-layer" role="dialog" aria-modal="true" aria-labelledby="command-title" onMouseDown={() => setSearchOpen(false)}>
@@ -173,10 +178,10 @@ export function AppShell() {
             if (event.shiftKey && event.target === first) { event.preventDefault(); last?.focus() }
             if (!event.shiftKey && event.target === last) { event.preventDefault(); first?.focus() }
           }}>
-            <div className="command-input"><Search size={18} aria-hidden="true" /><h2 id="command-title" className="sr-only">全局搜索</h2><input autoFocus aria-label="模块名称" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="输入模块名称…" onKeyDown={event => {
+            <div className="command-input"><Search size={iconSize.navigation} aria-hidden="true" /><h2 id="command-title" className="sr-only">全局搜索</h2><input autoFocus aria-label="模块名称" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="输入模块名称…" onKeyDown={event => {
               if (event.key === 'Enter' && results[0]) { navigate(results[0].path); setSearchOpen(false) }
             }} /><kbd>ESC</kbd></div>
-            <div className="command-results">{results.length ? results.map(({ label, path, group, icon: Icon }) => <button key={path} type="button" onClick={() => { navigate(path); setSearchOpen(false) }}><Icon size={16} /><span>{label}</span><small>{group}</small></button>) : <p role="status">没有匹配的模块</p>}</div>
+            <div className="command-results">{results.length ? results.map(({ label, path, group, icon: Icon }) => <button key={path} type="button" onClick={() => { navigate(path); setSearchOpen(false) }}><Icon size={iconSize.control} /><span>{label}</span><small>{group}</small></button>) : <p role="status">没有匹配的模块</p>}</div>
           </section>
         </div>
       )}

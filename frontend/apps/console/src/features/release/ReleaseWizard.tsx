@@ -1,3 +1,4 @@
+import { iconSize } from '../../components/layoutTokens'
 import { FieldHint } from '../../components/FieldHint'
 import { Select } from '../../components/Select'
 import { useState } from 'react'
@@ -192,7 +193,7 @@ function ScopedReleaseWizard({ open, onClose, onRequestActivate }: ReleaseWizard
   if (!open) return null
   return <Modal title="编译并暂存" description="一次只发布一个 decision 或 journey runtime；ACK 只能由 runtime 发送。" onClose={onClose}>
     <div className="release-wizard" aria-label="发布向导">
-      {api.demoMode && <StateBanner tone="warn" title="演示模式不编译" detail="关闭 DEMO_MODE 后才能调用真实编译与发布 API。" />}
+      {api.demoMode && <StateBanner tone="warn" title="演示模式不编译" detail="连接营销服务后才能编译和发布。" />}
       {missingPermissions.length > 0 && <StateBanner tone="warn" title="权限不足" detail={`缺少 ${missingPermissions.join('、')}`} />}
 
       <section>
@@ -210,7 +211,7 @@ function ScopedReleaseWizard({ open, onClose, onRequestActivate }: ReleaseWizard
       <section>
         <header><Badge tone={compile.data?.report.valid ? 'good' : 'warn'}>2</Badge><strong>编译并读取制品</strong></header>
         <Button onClick={() => definition.data && compile.mutate(definition.data)} disabled={!definition.data || api.demoMode || !auth.hasPermission('definition:compile') || !auth.hasPermission('artifact:read') || compile.isPending} title={!auth.hasPermission('definition:compile') ? '缺少 definition:compile' : !auth.hasPermission('artifact:read') ? '缺少 artifact:read' : '编译冻结图'}>
-          {compile.isPending ? <LoaderCircle size={15} /> : <PackageCheck size={15} />}编译
+          {compile.isPending ? <LoaderCircle size={iconSize.control} /> : <PackageCheck size={iconSize.control} />}编译
         </Button>
         {compile.isError && <StateBanner tone="error" title="编译失败" detail={problemDetail(compile.error)} />}
         {compile.data && !compile.data.report.valid && <StateBanner tone="error" title="编译未通过，已停止暂存" detail={compile.data.report.messages.join('；') || '编译器返回 valid=false'} />}
@@ -234,10 +235,10 @@ function ScopedReleaseWizard({ open, onClose, onRequestActivate }: ReleaseWizard
       <section>
         <header><Badge tone={ready ? 'good' : 'warn'}>4</Badge><strong>等待 runtime ACK</strong></header>
         <p>按本次暂存的清单 ID 读取最新状态；运行时预热并验签后自行回传 ACK。</p>
-        <Button onClick={() => void stagedQuery.refetch()} disabled={!stagedId || stagedQuery.isFetching || !auth.hasPermission('release:read')}><RefreshCw size={15} />刷新状态</Button>
+        <Button onClick={() => void stagedQuery.refetch()} disabled={!stagedId || stagedQuery.isFetching || !auth.hasPermission('release:read')}><RefreshCw size={iconSize.control} />刷新状态</Button>
         {stagedId && stagedQuery.isPending && <p>正在读取本次清单状态…</p>}
         {stagedQuery.isError && <StateBanner tone="error" title="清单状态读取失败" detail={problemDetail(stagedQuery.error)} />}
-        {stagedRelease && <div className="release-ready"><CheckCircle2 size={16} /><span>{stagedRelease.state} · readyReplicas {stagedRelease.readyReplicas} · capacity {stagedRelease.readyCapacity}</span></div>}
+        {stagedRelease && <div className="release-ready"><CheckCircle2 size={iconSize.control} /><span>{stagedRelease.state} · readyReplicas {stagedRelease.readyReplicas} · capacity {stagedRelease.readyCapacity}</span></div>}
       </section>
 
       <footer className="action-bar action-bar--end modal-actions">

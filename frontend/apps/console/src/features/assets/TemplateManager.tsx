@@ -20,7 +20,7 @@ const stateLabel = (state?: string) => state === TEMPLATE_STATE.APPROVED ? '已�
 export function TemplateManager() {
   const auth = useAuth()
   if (!auth.hasPermission('template:read')) return <StateBanner tone="warn" title="没有查看模板的权限" detail="需要 template:read 权限。" />
-  if (api.demoMode) return <Panel><PanelHeader eyebrow="ENGAGEMENT TEMPLATES" title="渠道模板" /><Button tone="primary" disabled>新建消息模板</Button><EmptyState title="模板列表需要连接服务" detail="静态预览不读取或保存消息模板；连接后可查看实际版本与正文。" /></Panel>
+  if (api.demoMode) return <Panel><PanelHeader title="渠道模板" /><Button tone="primary" disabled>新建消息模板</Button><EmptyState title="模板列表需要连接服务" detail="静态预览不读取或保存消息模板；连接后可查看实际版本与正文。" /></Panel>
   return <TemplateWorkspace key={identityKey(auth)} />
 }
 
@@ -44,7 +44,7 @@ function TemplateWorkspace() {
   const canWrite = !api.demoMode && auth.hasPermission('template:write')
   const rows = searchPending ? [] : query.data?.pages.flatMap(page => page.items) ?? []
   const initialError = !searchPending && query.isError && rows.length === 0
-  return <Panel><PanelHeader eyebrow="ENGAGEMENT TEMPLATES" title="渠道模板" />
+  return <Panel><PanelHeader title="渠道模板" />
     <p className="muted">列表展示各模板的最新版本。新版本按现有协议保存为已批准状态；历史版本及旅程引用保持原值，保存不会发送消息。</p>
     <div className="action-bar toolbar"><Button tone="primary" disabled={!canWrite} onClick={() => { setSaved(null); setEditor({}) }}>新建消息模板</Button><Button disabled={api.demoMode || query.isFetching || searchPending} onClick={() => void query.refetch()}>刷新模板</Button></div>
     {!canWrite && <p className="muted">{api.demoMode ? '演示模式不保存模板，请连接真实服务。' : '需要 template:write 权限才能保存新版本。'}</p>}

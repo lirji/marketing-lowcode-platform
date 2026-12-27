@@ -1,7 +1,8 @@
+import { iconSize } from '../../components/layoutTokens'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { ArrowDown, ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Store, Tags, FlaskConical, ClipboardCheck, ReceiptText } from 'lucide-react'
 import { DateTimePicker } from '../../components/DateTimePicker'
 import { displayTimestamp } from '../../components/dateTime'
 import { FieldHint } from '../../components/FieldHint'
@@ -26,11 +27,11 @@ const ACTIVE_BENEFIT_STATUS = 'ACTIVE'
 const dateNow = () => new Date().toISOString()
 const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1_000
 const configurationSections = [
-  { id: 'activity-scope', label: '活动范围' },
-  { id: 'activity-rule', label: '优惠规则' },
-  { id: 'activity-validation', label: '试跑与版本对比' },
-  { id: 'activity-release', label: '审核与发布' },
-  { id: 'activity-operations', label: '履约与对账' },
+  { id: 'activity-scope', icon: Store, label: '活动范围' },
+  { id: 'activity-rule', icon: Tags, label: '优惠规则' },
+  { id: 'activity-validation', icon: FlaskConical, label: '试跑与版本对比' },
+  { id: 'activity-release', icon: ClipboardCheck, label: '审核与发布' },
+  { id: 'activity-operations', icon: ReceiptText, label: '履约与对账' },
 ] as const
 const offerSummaryFields = new Set([
   'amountMinor', 'discountBasisPoints', 'thresholdMinor', 'capMinor', 'benefitDefinitionVersion',
@@ -72,7 +73,7 @@ export function CampaignWorkbench() {
   return <div className="workspace campaign-workbench">
     <PageHeader title={campaign?.name ?? '活动工作台'}
       description={campaign?.objective ?? '配置满减，试跑订单并跟踪当前版本。'}
-      actions={<Link className="button secondary" to={{ pathname: '/campaigns', search: listSearch }}><ArrowLeft size={16} aria-hidden="true" />返回计划与活动</Link>} />
+      actions={<Link className="button secondary" to={{ pathname: '/campaigns', search: listSearch }}><ArrowLeft size={iconSize.control} aria-hidden="true" />返回计划与活动</Link>} />
     {api.demoMode ? <StateBanner tone="info" title="活动工作台需要连接服务" detail="连接营销服务后读取已保存的活动和规则。" />
       : campaigns.isPending ? <StateBanner tone="loading" title="正在读取活动" detail="正在核对当前身份可见的活动范围。" />
       : campaigns.isError ? <StateBanner tone="error" title="活动加载失败" detail={problemDetail(campaigns.error)} action={<Button onClick={() => void campaigns.refetch()}>重试</Button>} />
@@ -118,8 +119,8 @@ function Workbench({ campaign, scope }: { campaign: Campaign; scope: string }) {
   return <>
     <nav className="campaign-section-nav" aria-label="活动配置分区">
       {configurationSections.filter(({ id }) => (id !== 'activity-validation' || canSimulate)
-        && (id !== 'activity-operations' || canViewOperations)).map(({ id, label }) => (
-        <a key={id} href={`#${id}`}>{label}<ArrowDown size={14} aria-hidden="true" /></a>
+        && (id !== 'activity-operations' || canViewOperations)).map(({ id, label, icon: Icon }) => (
+        <a key={id} href={`#${id}`}><Icon aria-hidden="true" />{label}</a>
       ))}
     </nav>
     <section className="campaign-workbench-section" id="activity-scope" tabIndex={-1} aria-label="活动范围">
@@ -261,7 +262,7 @@ function OfferTrial({ definition, config }: { definition: DefinitionBundle; conf
     {trial.isError && <StateBanner tone="error" title="商品试跑失败" detail={problemDetail(trial.error)} />}
     {current && <div className="workbench-trial-result" role="status">
       <Badge tone={current.discountMinor > 0 ? 'good' : 'neutral'}>{offerOutcomeLabel[current.trace.at(-1)?.outcome ?? ''] ?? '已返回试跑结果'}</Badge>
-      <dl className="workbench-facts"><div><dt>优惠前</dt><dd>{yuan.format(current.subtotalMinor / 100)}</dd></div><div><dt>优惠</dt><dd>{yuan.format(current.discountMinor / 100)}</dd></div><div><dt>试跑应付</dt><dd>{yuan.format(current.payableMinor / 100)}</dd></div></dl>
+      <dl className="workbench-facts"><div><dt>优惠前</dt><dd>{yuan.format(current.subtotalMinor / 100)}</dd></div><div><dt>优惠</dt><dd>{yuan.format(current.discountMinor / 100)}</dd></div><div className="trial-payable"><dt>试跑应付</dt><dd>{yuan.format(current.payableMinor / 100)}</dd></div></dl>
     </div>}
   </Panel>
 }

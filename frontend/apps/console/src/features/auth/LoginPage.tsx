@@ -1,3 +1,4 @@
+import { iconSize } from '../../components/layoutTokens'
 import { useState, type FormEvent } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
 import {
@@ -72,7 +73,7 @@ export function LoginPage() {
             <ul className="login-features">
               {FEATURES.map((feature) => (
                 <li key={feature.title}>
-                  <span className="login-feature-icon"><feature.icon size={17} aria-hidden /></span>
+                  <span className="login-feature-icon"><feature.icon size={iconSize.navigation} aria-hidden /></span>
                   <span className="login-feature-text">
                     <b>{feature.title}</b>
                     <small>{feature.desc}</small>
@@ -101,7 +102,7 @@ export function LoginPage() {
             <label className="login-field">
               <span>{isOidc ? '登录组织' : '货主业务租户'}</span>
               <span className={`login-input ${tenantError ? 'is-invalid' : ''}`}>
-                <Building2 size={16} aria-hidden />
+                <Building2 size={iconSize.control} aria-hidden />
                 <input
                   value={tenant}
                   onChange={(event) => {
@@ -139,15 +140,15 @@ export function LoginPage() {
 
             <button className="login-submit" type="submit" disabled={auth.redirecting}>
               <span className="login-submit-main">
-                {!auth.redirecting && <LogIn size={16} aria-hidden />}
+                {!auth.redirecting && <LogIn size={iconSize.control} aria-hidden />}
                 {auth.redirecting ? '正在跳转 Casdoor…' : isOidc ? '使用 Casdoor 登录' : '进入本地开发模式'}
               </span>
-              {!auth.redirecting && isOidc ? <ArrowRight size={16} className="login-submit-arrow" aria-hidden /> : null}
+              {!auth.redirecting && isOidc ? <ArrowRight size={iconSize.control} className="login-submit-arrow" aria-hidden /> : null}
             </button>
           </form>
 
           <div className="login-secure-note">
-            <CheckCircle2 size={15} aria-hidden />
+            <CheckCircle2 size={iconSize.control} aria-hidden />
             <span>
               {isOidc
                 ? '由 Casdoor 提供统一身份认证，使用 OIDC Authorization Code + PKCE。'

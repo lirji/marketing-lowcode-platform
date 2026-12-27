@@ -107,7 +107,7 @@ export function DmnDraftStorage({ table, onRestore }: { table: DmnTable; onResto
   }
 
   return <Panel>
-    <PanelHeader eyebrow="DRAFT VERSIONS" title="活动与草稿版本" aside={<Badge tone={saved && !dirty ? 'good' : 'warn'}>{saved && !dirty ? `已保存 · v${saved.version}` : '未保存草稿'}</Badge>} />
+    <PanelHeader title="活动与草稿版本" aside={<Badge tone={saved && !dirty ? 'good' : 'warn'}>{saved && !dirty ? `已保存 · v${saved.version}` : '未保存草稿'}</Badge>} />
     <p className="dmn-help">保存保留当前规则与字段，包括尚未填写完整的内容。测试输入和计算结果不保存；草稿保存后仍需分析，尚未接入审核和发布。</p>
     {api.demoMode && <StateBanner tone="info" title="演示模式不保存版本" detail="当前允许编辑与试算；请切换真实环境后保存到数据库。" />}
     <div className="action-bar dmn-toolbar"><label>归属活动<Select aria-label="DMN 归属活动" value={campaignId} disabled={!canList || !canRead || !!busy} onChange={(event) => requestLoad(event.target.value)}><option value="" disabled>请选择有权限的活动</option>{campaigns.map((campaign) => <option key={campaign.id} value={campaign.id}>{campaign.name} · {campaign.id}</option>)}</Select></label>

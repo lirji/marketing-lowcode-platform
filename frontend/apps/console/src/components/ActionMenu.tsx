@@ -1,3 +1,4 @@
+import { iconSize } from './layoutTokens'
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown } from 'lucide-react'
@@ -65,7 +66,7 @@ export function ActionMenu({ label, subject, items }: { label: string; subject: 
   return <>
     <button ref={trigger} className="row-menu-trigger" type="button" aria-label={`${label}：${subject}`} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => open ? setOpen(false) : show()} onKeyDown={(event) => {
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); show() }
-    }}>{label}<ChevronDown size={14} aria-hidden="true" /></button>
+    }}>{label}<ChevronDown size={iconSize.inline} aria-hidden="true" /></button>
     {open && createPortal(<div ref={menu} id={id} role="menu" aria-label={`${subject}的${label}`} className="row-action-menu" style={position} onKeyDown={handleKeys}>
       <p className="row-menu-caption">{subject}</p>
       {items.map((item) => <Link key={item.to} role="menuitem" tabIndex={-1} to={item.to} state={item.state} onClick={() => setOpen(false)}>{item.label}</Link>)}
