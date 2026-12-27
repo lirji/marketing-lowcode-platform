@@ -131,6 +131,7 @@
 .dashboard-page .page-heading-description { color:var(--ink-800); max-width:var(--size-420); }
 .dashboard-page .heading-actions { margin-inline-start:0; justify-content:flex-start; }
 .dashboard-page .metric-grid {
+  container:summary / inline-size;
   display:grid; grid-template-columns:minmax(0,1.25fr) repeat(3,minmax(0,1fr));
   gap:0; margin:var(--space-20) 0; background:var(--paper); padding-block:var(--space-20);
   box-shadow:var(--shadow); border:var(--size-1) solid var(--line); border-radius:var(--radius-md);
@@ -345,6 +346,17 @@
   .dashboard-page .page-heading-description { max-width:var(--size-320); }
   .dashboard-page .metric-grid { row-gap:var(--space-20); }
   .metric-grid .metric-card:nth-child(odd) { border:0; }
+}
+@container summary (max-width:320px) {
+  .metric-grid .metric-card {
+    grid-column:1 / -1;
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
+    align-items:center;
+    border:0;
+  }
+  .metric-grid .metric-card > :not(.metric-label) { justify-self:end; text-align:end; }
+  .metric-grid .metric-card > :is(span,a) { grid-column:1 / -1; }
 }
 @media (max-width:720px) {
 }
