@@ -45,7 +45,6 @@ export function CampaignsPage() {
   const requestedStatus = params.get('status') ?? 'ALL'
   const status = Object.hasOwn(campaignStatusMeta, requestedStatus) ? requestedStatus : 'ALL'
   // 查询保存在URL中，从设计器返回或关闭创建弹窗时保留当前列表上下文。
-  // 筛选后的行与地址栏同步提交，避免快速键盘操作仍命中上一组结果。
   const updateParams = (values: Record<string, string | null>) => setParams((current) => {
     const next = new URLSearchParams(current)
     for (const [key, value] of Object.entries(values)) {
@@ -53,7 +52,7 @@ export function CampaignsPage() {
       else next.delete(key)
     }
     return next
-  }, { replace: true, flushSync: 'status' in values || 'q' in values })
+  }, { replace: true })
   const listParams = new URLSearchParams(params)
   listParams.delete('create')
   const [readyId, setReadyId] = useState<string | null>(null)

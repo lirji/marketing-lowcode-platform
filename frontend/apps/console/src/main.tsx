@@ -46,7 +46,8 @@ createRoot(root).render(
         {runtimeConfigError ? (
           <div className="auth-error" role="alert"><h1>无法启动营销中枢</h1><p>{runtimeConfigError.message}</p></div>
         ) : (
-          <RouterProvider router={router} />
+          // 嵌套路由以 URL 驱动受控筛选。避免延迟提交导致连续操作读取上一轮列表。
+          <RouterProvider router={router} useTransitions={false} />
         )}
       </QueryClientProvider>
     </ErrorBoundary>

@@ -19,6 +19,7 @@ test('campaign filters survive modal close and design menu remains keyboard acce
   await expect(page.getByRole('combobox', { name: '状态筛选' })).toHaveText('草稿')
   await quick.getByRole('button', { name: /^全部/ }).click()
   await expect(page).not.toHaveURL(/status=/)
+  await expect(page.getByRole('searchbox', { name: '搜索活动' })).toHaveValue('')
   const trigger = page.getByRole('button', { name: /^设计：/ }).first()
   await trigger.focus()
   await trigger.press('ArrowDown')
