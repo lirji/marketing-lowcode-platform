@@ -58,7 +58,7 @@ test('operator can enter governed campaign creation', async ({ page }) => {
   await page.getByLabel('可衡量目标').fill('提升 PLUS 家电用户确认转化率 8%')
   await page.getByRole('button', { name: '创建并进入设计' }).click()
   await expect(page).toHaveURL(/designers\/offer\?campaignId=created-campaign$/)
-  await expect(page.getByText('双11冰洗焕新', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: '双11冰洗焕新 · Offer', exact: true })).toBeVisible()
   expect(created).toMatchObject({ name: '双11冰洗焕新', campaignType: 'STANDARD' })
 })
 

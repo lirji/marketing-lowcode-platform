@@ -67,7 +67,9 @@ test('DEV logout and login reload the selected tenant without cached records', a
   // 登录后的默认路径由现有合同决定，再从同一个 SPA 导航进入活动列表。
   if (!page.url().includes('/campaigns')) {
     const nav = page.getByRole('link', { name: '计划与活动', exact: true })
-    if (!await nav.isVisible()) await page.getByRole('button', { name: '打开菜单' }).click()
+    const openMenu = page.getByRole('button', { name: '打开菜单' })
+    await expect(nav.or(openMenu).first()).toBeVisible()
+    if (!await nav.isVisible()) await openMenu.click()
     await nav.click()
   }
   await expect(page.getByRole('cell', { name: '活动-tenant-b', exact: true })).toBeVisible()
