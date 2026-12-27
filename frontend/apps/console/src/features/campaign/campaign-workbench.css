@@ -21,12 +21,12 @@
   text-decoration: none;
 }
 .campaign-section-nav svg {
-  color: var(--teal);
+  color: var(--primary);
   width: var(--text-base);
   height: var(--text-base);
   flex-shrink: 0;
 }
-.campaign-section-nav a:is(:hover, :focus-visible) { background: var(--teal-soft); }
+.campaign-section-nav a:is(:hover, :focus-visible) { background: var(--primary-soft); }
 .campaign-workbench-section {
   display: grid;
   gap: var(--campaign-panel);
@@ -34,7 +34,7 @@
   scroll-margin-block-start: var(--campaign-anchor);
 }
 .campaign-workbench-section .panel { min-width: 0; }
-.campaign-scope { border-block-start: var(--campaign-accent) solid var(--teal); }
+.campaign-scope { border-block-start: var(--campaign-accent) solid var(--primary); }
 .campaign-scope .workbench-facts > div,
 .campaign-offer .workbench-facts > div { min-width: 0; }
 .campaign-scope .workbench-facts {
@@ -85,3 +85,13 @@
     padding-top: var(--action-gap);
   }
 }
+
+.campaign-workbench .campaign-section-nav {
+  background:var(--night);
+  border-color:var(--night-line);
+}
+.campaign-section-nav a { color:var(--paper); }
+.campaign-section-nav svg { color:#c2c7ff; }
+.campaign-section-nav a:is(:hover,:focus-visible) { color:var(--primary); }
+.campaign-section-nav a:is(:hover,:focus-visible) svg { color:currentColor; }
+.campaign-workbench-section:target > .panel:first-child { box-shadow:0 0 0 var(--size-2) var(--chart); }

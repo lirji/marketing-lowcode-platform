@@ -141,13 +141,13 @@ function AnalyticsWorkspace({ scope }: { scope: string }) {
         {chart.length === 0 ? <EmptyState title="暂无时间序列" detail="当前范围内没有返回数据点，可调整日期范围后重试。" /> : <div className="chart-container">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={chart} margin={chartMargin}>
-              <defs><linearGradient id="revenueFillLive" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--teal)" stopOpacity={0.26} /><stop offset="100%" stopColor="var(--teal)" stopOpacity={0.02} /></linearGradient></defs>
+              <defs><linearGradient id="revenueFillLive" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--primary)" stopOpacity={0.26} /><stop offset="100%" stopColor="var(--primary)" stopOpacity={0.02} /></linearGradient></defs>
               <CartesianGrid stroke="var(--line)" vertical={false} />
               <XAxis dataKey="at" tickFormatter={value => displayTimeTick(value, range.granularity)} interval="preserveStartEnd" minTickGap={24} tick={{ fill: 'var(--ink-600)', fontSize: 'var(--text-xs)' }} axisLine={false} tickLine={false} />
               <YAxis width="auto" tick={{ fill: 'var(--ink-600)', fontSize: 'var(--text-xs)' }} axisLine={false} tickLine={false} />
               <Tooltip labelFormatter={value => displayTimestamp(String(value))} formatter={value => chartAmount.format(Number(value))} />
               <Legend />
-              <Area type="monotone" dataKey="revenue" name={MEASUREMENT_EVENT_LABELS.revenue} stroke="var(--teal)" fill="url(#revenueFillLive)" strokeWidth={2} isAnimationActive={false} />
+              <Area type="monotone" dataKey="revenue" name={MEASUREMENT_EVENT_LABELS.revenue} stroke="var(--primary)" fill="url(#revenueFillLive)" strokeWidth={2} isAnimationActive={false} />
               <Area type="monotone" dataKey="cost" name={MEASUREMENT_EVENT_LABELS.cost} stroke="var(--amber)" fill="transparent" strokeWidth={2} isAnimationActive={false} />
             </AreaChart>
           </ResponsiveContainer>

@@ -1,3 +1,4 @@
+import { NodeGlyph } from './NodeGlyph'
 import { iconSize, canvasFit, canvasGrid } from '../../components/layoutTokens'
 import { RecordTable } from '../../components/RecordTable'
 import { Select } from '../../components/Select'
@@ -8,7 +9,7 @@ import {
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { AlertTriangle, CheckCircle2, ChevronRight, FlaskConical, Redo2, Save, Send, Trash2, Undo2 } from 'lucide-react'
+import { Maximize2, Minimize2, AlertTriangle, CheckCircle2, ChevronRight, FlaskConical, Redo2, Save, Send, Trash2, Undo2 } from 'lucide-react'
 import { Badge, Button, Panel, StateBanner } from '../../components/ui'
 import { problemDetail } from '../../shared/api/problem'
 import { api, optionalResource } from '../../shared/api/client'
@@ -42,7 +43,7 @@ function MarketingNode({ data, selected }: NodeProps<DesignerNode>) {
   return (
     <div className={`flow-node ${data.tone} ${selected ? 'selected' : ''}`} tabIndex={0}>
       {ports.inputs.map((port) => <Handle key={port} id={port} type="target" position={Position.Left} title={port} />)}
-      <span>{data.label.slice(0, 1)}</span>
+      <span><NodeGlyph type={data.stableTypeId} /></span>
       <div>
         <strong>{data.label}</strong>
         <small>{data.subtitle}</small>
@@ -81,6 +82,16 @@ export function LowCodeDesigner({
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
   const [selectedId, setSelectedId] = useState(initialNodes[0]?.id ?? '')
   const [status, setStatus] = useState<typeof DESIGNER_STATUS[keyof typeof DESIGNER_STATUS]>(DESIGNER_STATUS.DIRTY)
+  const [expanded, setExpanded] = useState(false)
+  const stage = useRef<HTMLElement>(null)
+  const toggleCanvas = () => {
+    setExpanded(value => !value)
+    // 保留节点和编辑历史，等布局重新计算后再调整视口。
+    requestAnimationFrame(() => {
+      stage.current?.scrollIntoView({ block: 'nearest' })
+      void flow.current?.fitView(canvasFit)
+    })
+  }
   const [outline, setOutline] = useState(false)
   const [showProblems, setShowProblems] = useState(true)
   const [serverProblems, setServerProblems] = useState<Problem[]>(problems)
@@ -311,13 +322,17 @@ export function LowCodeDesigner({
       <label className="field"><span>试算币种</span><input aria-label="试算币种" value={currency} onChange={(event) => setCurrency(event.target.value.toUpperCase())} maxLength={3} /></label>
       <p className="field-hint span-2" id="offer-simulation-hint">金额试算不支持商品、人群、店铺范围或运费优惠。</p>
     </Panel>}
-    <Panel className="designer-grid">
-      <aside className="node-palette"><div className="designer-section-title"><span>节点与模板</span><small>{visiblePalette.length} 个匹配</small></div><label className="palette-search"><span className="sr-only">搜索节点</span><input placeholder="搜索名称或节点类型…" value={search} onChange={(event) => setSearch(event.target.value)} /></label>{registry.isError && <p role="alert">节点目录加载失败，请刷新重试。</p>}{visiblePalette.map((item) => <button key={`${item.stableTypeId}@${item.semanticVersion}`} disabled={!editable} onClick={() => addNode(item)}><i className={item.tone}>{item.label.slice(0, 1)}</i><div><strong>{item.label}</strong><small>{item.subtitle}</small></div><ChevronRight size={iconSize.inline} /></button>)}{!visiblePalette.length && <p className="muted">{registry.isLoading ? '正在加载节点…' : '没有匹配节点'}</p>}<div className="complexity-meter"><div><span>注册节点成本合计</span><b>{complexity ?? '未知'}</b></div><p className="field-hint">按注册表权重计算，是否可发布以控制面校验为准。</p></div></aside>
-      <section className="canvas-stage" aria-label={`${title}画布`}>
-        <div className="canvas-toolbar"><button onClick={undo} disabled={!editable || !history.current.length} aria-label="撤销"><Undo2 size={iconSize.control} /></button><button onClick={redo} disabled={!editable || !future.current.length} aria-label="重做"><Redo2 size={iconSize.control} /></button><button onClick={remove} disabled={!editable || !selectedId} aria-label="删除节点"><Trash2 size={iconSize.control} /></button><span /><button className={outline ? 'active' : ''} onClick={() => setOutline(!outline)}>线性大纲</button></div>
-        {outline ? <div className="canvas-outline"><RecordTable label="节点大纲" columns={['节点 ID', '节点名称', '说明', '操作']} actions>{nodes.map((node) => <tr key={node.id}><td>{node.id}</td><td>{node.data.label}</td><td>{node.data.subtitle}</td><td><Button aria-label={`定位节点：${node.id}`} onClick={() => { setSelectedId(node.id); setOutline(false) }}>定位节点</Button></td></tr>)}</RecordTable></div> : <ReactFlow<DesignerNode, Edge> nodes={nodes.map((node) => ({ ...node, data: { ...node.data, ports: portsFor(node) } }))} edges={edges} nodeTypes={nodeTypes} nodesDraggable={editable} nodesConnectable={editable} edgesReconnectable={editable} onNodesChange={(changes) => { onNodesChange(changes); if (changes.some((change) => change.type === FLOW_CHANGE.DIMENSIONS)) void flow.current?.fitView(canvasFit); if (editable && changes.some((change) => change.type === FLOW_CHANGE.POSITION && change.dragging)) markDirty() }} onEdgesChange={(changes) => { onEdgesChange(changes); if (changes.some((change) => change.type === FLOW_CHANGE.REMOVE || change.type === FLOW_CHANGE.ADD)) markDirty() }} onConnect={connect} onInit={(instance) => { flow.current = instance }} onNodeClick={(_, node) => setSelectedId(node.id)} fitView fitViewOptions={canvasFit} minZoom={0.2} maxZoom={1.8} deleteKeyCode={null}><Background color="#cad7d5" {...canvasGrid} />{nodes.length > 6 && <MiniMap pannable zoomable nodeColor={(node) => ({ teal: '#188e81', blue: '#377fbd', amber: '#d18a27', violet: '#7659b1', slate: '#647681' }[String(node.data?.tone)] ?? '#647681')} />}<Controls /></ReactFlow>}
+    <Panel className={expanded ? 'designer-grid expanded' : 'designer-grid'}>
+      <aside className="node-palette"><div className="designer-section-title"><span>节点与模板</span><small>{visiblePalette.length} 个匹配</small></div><label className="palette-search"><span className="sr-only">搜索节点</span><input placeholder="搜索名称或节点类型…" value={search} onChange={(event) => setSearch(event.target.value)} /></label>{registry.isError && <p role="alert">节点目录加载失败，请刷新重试。</p>}{visiblePalette.map((item) => <button key={`${item.stableTypeId}@${item.semanticVersion}`} disabled={!editable} onClick={() => addNode(item)}><i className={item.tone}><NodeGlyph type={item.stableTypeId} /></i><div><strong>{item.label}</strong><small>{item.subtitle}</small></div><ChevronRight size={iconSize.inline} /></button>)}{!visiblePalette.length && <p className="muted">{registry.isLoading ? '正在加载节点…' : '没有匹配节点'}</p>}<div className="complexity-meter"><div><span>注册节点成本合计</span><b>{complexity ?? '未知'}</b></div><p className="field-hint">按注册表权重计算，是否可发布以控制面校验为准。</p></div></aside>
+      <section ref={stage} className="canvas-stage" aria-label={`${title}画布`}>
+        <div className="canvas-toolbar"><button onClick={undo} disabled={!editable || !history.current.length} aria-label="撤销"><Undo2 size={iconSize.control} /></button><button onClick={redo} disabled={!editable || !future.current.length} aria-label="重做"><Redo2 size={iconSize.control} /></button><button onClick={remove} disabled={!editable || !selectedId} aria-label="删除节点"><Trash2 size={iconSize.control} /></button><span /><button className={outline ? 'active' : ''} onClick={() => setOutline(!outline)} aria-pressed={outline}>线性大纲</button>
+          <button type="button" onClick={toggleCanvas} aria-pressed={expanded} aria-label={expanded ? '恢复编辑面板' : '展开画布'} title={expanded ? '恢复编辑面板' : '展开画布'}>
+            {expanded ? <Minimize2 size={iconSize.control} /> : <Maximize2 size={iconSize.control} />}
+          </button>
+        </div>
+        {outline ? <div className="canvas-outline"><RecordTable label="节点大纲" columns={['节点 ID', '节点名称', '说明', '操作']} actions>{nodes.map((node) => <tr key={node.id}><td>{node.id}</td><td>{node.data.label}</td><td>{node.data.subtitle}</td><td><Button aria-label={`定位节点：${node.id}`} onClick={() => { setSelectedId(node.id); setOutline(false) }}>定位节点</Button></td></tr>)}</RecordTable></div> : <ReactFlow<DesignerNode, Edge> nodes={nodes.map((node) => ({ ...node, data: { ...node.data, ports: portsFor(node) } }))} edges={edges} nodeTypes={nodeTypes} nodesDraggable={editable} nodesConnectable={editable} edgesReconnectable={editable} onNodesChange={(changes) => { onNodesChange(changes); if (changes.some((change) => change.type === FLOW_CHANGE.DIMENSIONS)) void flow.current?.fitView(canvasFit); if (editable && changes.some((change) => change.type === FLOW_CHANGE.POSITION && change.dragging)) markDirty() }} onEdgesChange={(changes) => { onEdgesChange(changes); if (changes.some((change) => change.type === FLOW_CHANGE.REMOVE || change.type === FLOW_CHANGE.ADD)) markDirty() }} onConnect={connect} onInit={(instance) => { flow.current = instance }} onNodeClick={(_, node) => setSelectedId(node.id)} fitView fitViewOptions={canvasFit} minZoom={0.2} maxZoom={1.8} deleteKeyCode={null}><Background color="#b6bddf" {...canvasGrid} />{nodes.length > 6 && <MiniMap pannable zoomable nodeColor={(node) => ({ teal: '#5145dc', blue: '#377fbd', amber: '#d18a27', violet: '#7659b1', slate: '#647681' }[String(node.data?.tone)] ?? '#647681')} />}<Controls /></ReactFlow>}
       </section>
-      <aside className="inspector"><div className="designer-section-title"><span>属性与治理</span><Badge tone="info">节点配置</Badge></div>{selected ? <><div className="selected-node"><i className={selected.data.tone}>{selected.data.label.slice(0,1)}</i><div><strong>{selected.data.label}</strong><small>{selected.id}</small></div></div><NodeConfigEditor key={selected.id} node={selected} onChange={updateConfig} disabled={!editable} benefits={benefitCatalog.data} benefitError={benefitCatalog.error ? problemDetail(benefitCatalog.error) : undefined} /><div className="node-routes"><strong>出口连接</strong>{portsFor(selected).outputs.length === 0 && <p className="field-hint">结束节点没有出口。</p>}{portsFor(selected).outputs.map((port) => <label className="field" key={port}><span>出口 {port}</span><Select aria-label={`出口 ${port}`} disabled={!editable} value={edges.find((edge) => edge.source === selectedId && (edge.sourceHandle ?? 'next') === port)?.target ?? ''} onChange={(event) => routeTo(port, event.target.value)}><option value="">未连接</option>{nodes.filter((node) => node.id !== selectedId && portsFor(node).inputs.includes('in')).map((node) => <option key={node.id} value={node.id}>{node.data.label} · {node.id}</option>)}</Select></label>)}</div></> : <div className="empty-inspector">选择节点查看属性</div>}</aside>
+      <aside className="inspector"><div className="designer-section-title"><span>属性与治理</span><Badge tone="info">节点配置</Badge></div>{selected ? <><div className="selected-node"><i className={selected.data.tone}><NodeGlyph type={selected.data.stableTypeId} /></i><div><strong>{selected.data.label}</strong><small>{selected.id}</small></div></div><NodeConfigEditor key={selected.id} node={selected} onChange={updateConfig} disabled={!editable} benefits={benefitCatalog.data} benefitError={benefitCatalog.error ? problemDetail(benefitCatalog.error) : undefined} /><div className="node-routes"><strong>出口连接</strong>{portsFor(selected).outputs.length === 0 && <p className="field-hint">结束节点没有出口。</p>}{portsFor(selected).outputs.map((port) => <label className="field" key={port}><span>出口 {port}</span><Select aria-label={`出口 ${port}`} disabled={!editable} value={edges.find((edge) => edge.source === selectedId && (edge.sourceHandle ?? 'next') === port)?.target ?? ''} onChange={(event) => routeTo(port, event.target.value)}><option value="">未连接</option>{nodes.filter((node) => node.id !== selectedId && portsFor(node).inputs.includes('in')).map((node) => <option key={node.id} value={node.id}>{node.data.label} · {node.id}</option>)}</Select></label>)}</div></> : <div className="empty-inspector">选择节点查看属性</div>}</aside>
     </Panel>
     {journeySimulationOpen && validated && validated.revision === revision.current && <JourneySimulationDialog key={JSON.stringify([scope, auth.permissions, validated])} definitionId={validated.definitionId} version={validated.version} onClose={closeJourneySimulation} />}
     <Panel>

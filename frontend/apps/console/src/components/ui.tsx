@@ -1,13 +1,16 @@
+import { PageIcon } from './pageIcon'
 import { iconSize } from './layoutTokens'
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { runtimeConfig } from '../shared/config/runtime'
 
 export function PageHeader({ eyebrow, title, description, meta, actions }: {
   eyebrow?: string; title: string; description?: string; meta?: ReactNode; actions?: ReactNode
 }) {
+  const Icon = useContext(PageIcon)
   return <header className="page-heading">
-    <div>
+    <div className="heading-copy">
+      {Icon && <span className="module-symbol" aria-hidden="true"><Icon size={iconSize.menu} /></span>}
       {eyebrow && <p className="eyebrow">{eyebrow}</p>}
       <h1>{title}</h1>
       {description && <p className="page-heading-description">{description}</p>}

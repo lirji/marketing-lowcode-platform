@@ -27,7 +27,7 @@ describe('dashboard evidence-based status', () => {
   it('hides amounts and hourly points when the watermark does not cover today', async () => {
     show()
     await screen.findByText('61 天 18 小时')
-    expect(screen.getByRole('heading', { name: '查看当前运营数据' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '营销总览' })).toBeInTheDocument()
     expect(screen.queryByText(/增长脉搏稳定|在线活动|实时经营/)).not.toBeInTheDocument()
     expect(metric('已加载活动').getByText('2')).toBeInTheDocument()
     expect(metric('今日事件收入').getByText('—')).toBeInTheDocument()
@@ -55,6 +55,8 @@ describe('dashboard evidence-based status', () => {
       mocks.series.mockResolvedValue({ points: [{ at: '2026-11-24T01:00:00Z', revenueMinor: 12000 }] })
       show()
       expect(await screen.findByLabelText('今日小时事件收入')).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: '柱状图' }))
+      expect(screen.getByRole('button', { name: '柱状图' })).toHaveAttribute('aria-pressed', 'true')
       fireEvent.click(screen.getByRole('button', { name: '查看明细' }))
       const table = screen.getByRole('table', { name: '小时事件收入明细' })
       expect(within(table).getByText('¥120.00')).toBeInTheDocument()

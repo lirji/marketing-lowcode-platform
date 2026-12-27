@@ -27,7 +27,7 @@ test('static dashboard and operations show connection states without business re
   await page.addInitScript(() => { window.__MARKETING_CONFIG__ = { API_BASE_URL: '', DEMO_MODE: true, AUTH_MODE: 'DEV', ALLOW_DEV_AUTH: true } })
   await page.route('**/api/v1/**', route => { requests.push(route.request().url()); return route.fulfill({ status: 500, json: {} }) })
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: '查看当前运营数据' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '营销总览' })).toBeVisible()
   await expect(page.getByText('静态预览模式', { exact: true })).toBeVisible()
   await expect(page.getByRole('region', { name: '核心指标' }).getByText('—', { exact: true })).toHaveCount(4)
   await expect(page.getByText('收入序列需要连接服务')).toBeVisible()

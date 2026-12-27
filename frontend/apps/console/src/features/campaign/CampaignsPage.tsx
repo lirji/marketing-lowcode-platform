@@ -87,11 +87,11 @@ export function CampaignsPage() {
       navigate(`${path}?campaignId=${encodeURIComponent(value.id)}`, { state: { campaignName: value.name } })
     },
   })
-  const filtered = useMemo(() => {
+  const matches = useMemo(() => {
     const keyword = query.trim().toLowerCase()
-    return (campaigns.data ?? []).filter((item) => (status === 'ALL' || item.status === status)
-      && [item.name, item.objective, item.businessNo, item.id].some(value => value?.toLowerCase().includes(keyword)))
-  }, [campaigns.data, query, status])
+    return (campaigns.data ?? []).filter((item) => [item.name, item.objective, item.businessNo, item.id].some(value => value?.toLowerCase().includes(keyword)))
+  }, [campaigns.data, query])
+  const filtered = status === 'ALL' ? matches : matches.filter(item => item.status === status)
   const orgOptions = orgChoicesFromIdentity(auth.organizations)
   const shopOptions = shopChoicesFromIdentity(auth.shops)
 
@@ -101,6 +101,12 @@ export function CampaignsPage() {
       <Button tone="primary" disabled={!canWrite} title={canWrite ? undefined : CAMPAIGN_WRITE_UNAVAILABLE} onClick={() => updateParams({ create: 'true' })}><Plus size={iconSize.control} />创建活动</Button></>} />
     <Panel className="table-panel">
       {api.demoMode ? <EmptyState title="活动列表需要连接后端" detail="当前为静态预览。连接营销服务后，可查看已保存的活动并创建新活动。" /> : !canRead ? <StateBanner tone="warn" title="没有查看活动的权限" detail="需要有效身份与 campaign:read 权限。" /> : <>
+      {campaigns.isSuccess && <div className="campaign-lanes" role="group" aria-label="按活动状态快速筛选">
+        {Object.entries({ ALL: { label: '全部' }, ...campaignStatusMeta }).map(([key, meta]) =>
+          <button key={key} type="button" aria-pressed={key === status} onClick={() => updateParams({ status: key === 'ALL' ? null : key })}>
+            {meta.label}<span>{key === 'ALL' ? matches.length : matches.filter(item => item.status === key).length}</span>
+          </button>)}
+      </div>}
       <ListToolbar query={query} onQueryChange={(q) => updateParams({ q })} searchLabel="搜索活动" describedBy="campaign-search-hint" placeholder="搜索活动名称、编号、ID 或目标" count={campaigns.data ? filtered.length : undefined} unit="个活动" busy={campaigns.isFetching} onRefresh={() => void campaigns.refetch()} onReset={query || status !== 'ALL' ? () => updateParams({ q: null, status: null }) : undefined}>
         <label className="compact-select"><Filter size={iconSize.control} aria-hidden="true" /><span className="sr-only">状态筛选</span><Select value={status} onChange={(event) => updateParams({ status: event.target.value === 'ALL' ? null : event.target.value })}><option value="ALL">全部状态</option>{Object.entries(campaignStatusMeta).map(([value, meta]) => <option value={value} key={value}>{meta.label}</option>)}</Select></label>
       </ListToolbar>
@@ -124,15 +130,15 @@ export function CampaignsPage() {
               <td><RecordTime value={item.createdAt} /></td>
               <td><RecordTime value={item.updatedAt} /></td>
               <td><div className="row-actions">
-                {auth.hasPermission('measurement:read') && <Link className="row-action" to={`/analytics?campaignId=${encodeURIComponent(item.id)}`} aria-label={`查看${item.name}的报表`}>查看报表</Link>}
-                <button type="button" className="row-action" aria-expanded={readyId === item.id} aria-controls={readyId === item.id ? `readiness-${item.id}` : undefined} onClick={() => setReadyId((current) => current === item.id ? null : item.id)}>{readyId === item.id ? '收起就绪' : '查看就绪'}</button>
+                {auth.hasPermission('measurement:read') && <Link className="row-action" to={`/analytics?campaignId=${encodeURIComponent(item.id)}`} aria-label={`查看${item.name}的报表`}><span className="action-prefix">查看</span>报表</Link>}
+                <button type="button" className="row-action" aria-expanded={readyId === item.id} aria-controls={readyId === item.id ? `readiness-${item.id}` : undefined} onClick={() => setReadyId((current) => current === item.id ? null : item.id)} aria-label={readyId === item.id ? '收起就绪' : '查看就绪'}><span className="action-prefix">{readyId === item.id ? '收起' : '查看'}</span>就绪</button>
                 <ActionMenu label="设计" subject={item.name} items={item.campaignType === CAMPAIGN_TYPE.REFERRAL ? [
                 { label: '邀请有礼', to: `/designers/referral?campaignId=${encodeURIComponent(item.id)}`, state: { campaignName: item.name } },
               ] : [
                 { label: 'Offer 规则', to: `/designers/offer?campaignId=${encodeURIComponent(item.id)}`, state: { campaignName: item.name } },
                 { label: 'Journey 旅程', to: `/designers/journey?campaignId=${encodeURIComponent(item.id)}`, state: { campaignName: item.name } },
                 ]} />
-                {auth.hasPermission('release:read') && item.campaignType === CAMPAIGN_TYPE.STANDARD && <button type="button" className="row-action" onClick={() => navigate(`/releases/bundles?campaignId=${encodeURIComponent(item.id)}`)}>组合发布</button>}
+                {auth.hasPermission('release:read') && item.campaignType === CAMPAIGN_TYPE.STANDARD && <button type="button" className="row-action" onClick={() => navigate(`/releases/bundles?campaignId=${encodeURIComponent(item.id)}`)} aria-label="组合发布"><span className="action-prefix">组合</span>发布</button>}
               </div></td>
             </tr>
             {readyId === item.id && <tr className="readiness-row"><td colSpan={campaignColumns.length}><div id={`readiness-${item.id}`}><CampaignReadiness campaignId={item.id} campaignType={item.campaignType} /></div></td></tr>}

@@ -13,7 +13,7 @@ test('dashboard shows stale data age and suppresses unverified amounts without l
     await route.fulfill({ json: [] })
   })
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: '查看当前运营数据' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '营销总览' })).toBeVisible()
   await expect(page.getByText('61 天 18 小时', { exact: true })).toBeVisible()
   await expect(page.getByText('今日数据未就绪', { exact: true })).toBeVisible()
   await expect(page.getByText('¥0.01', { exact: true })).toHaveCount(0)

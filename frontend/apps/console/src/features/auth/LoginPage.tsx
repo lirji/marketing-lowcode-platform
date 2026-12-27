@@ -1,3 +1,4 @@
+import { Mark } from '../../components/Mark'
 import { iconSize } from '../../components/layoutTokens'
 import { useState, type FormEvent } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
@@ -59,7 +60,7 @@ export function LoginPage() {
         <aside className="login-aside">
           <span className="login-aside-ring" aria-hidden />
           <div className="login-aside-top">
-            <span className="login-mark" aria-hidden>M</span>
+            <Mark />
             <span className="login-aside-name">营销低代码平台</span>
           </div>
           <div className="login-aside-main">
@@ -69,7 +70,7 @@ export function LoginPage() {
               <br />
               发布可回滚
             </h1>
-            <p className="login-aside-sub">运营先设计规则与受众，再经审核进入运行面。资金不变量不在画布上口头承诺。</p>
+            <p className="login-aside-sub">选择目标人群，编排优惠与触达规则，在发布前完成试算和审核。</p>
             <ul className="login-features">
               {FEATURES.map((feature) => (
                 <li key={feature.title}>
@@ -87,7 +88,7 @@ export function LoginPage() {
 
         <section className="login-form">
           <div className="login-form-brand">
-            <span className="login-mark" aria-hidden>M</span>
+            <Mark />
             <span>营销低代码平台</span>
           </div>
           <p className="login-kicker">{isOidc ? 'Casdoor SSO · PKCE' : 'Local · Dev Mode'}</p>

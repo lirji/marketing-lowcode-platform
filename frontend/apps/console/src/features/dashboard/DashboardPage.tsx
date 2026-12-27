@@ -2,8 +2,8 @@ import { iconSize, chartMargin, tableSizes } from '../../components/layoutTokens
 import { useState } from 'react'
 import { businessDayStart, displayElapsedSeconds, displayTimeTick, displayTimestamp } from '../../components/dateTime'
 import { RecordTable } from '../../components/RecordTable'
-import { ArrowUpRight, CircleDollarSign, Clock3, Megaphone, Plus, Receipt } from 'lucide-react'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { BarChart3, LineChart, ArrowUpRight, CircleDollarSign, Clock3, Megaphone, Plus, Receipt } from 'lucide-react'
+import { Area, Bar, ComposedChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Badge, DemoBanner, EmptyState, PageHeader, Panel, PanelHeader, StateBanner } from '../../components/ui'
@@ -39,6 +39,7 @@ function formatMinor(value: number) {
 }
 
 export function DashboardPage() {
+  const [area, setArea] = useState(true)
   const [showRows, setShowRows] = useState(false)
   const auth = useAuth()
   const dashboard = useQuery({
@@ -93,9 +94,9 @@ export function DashboardPage() {
   const canCreate = auth.hasPermission('campaign:read') && auth.hasPermission('campaign:write')
 
   return <div className="workspace dashboard-page">
-    <PageHeader title="查看当前运营数据" description={api.demoMode ? '当前为静态预览，连接营销服务后显示运行数据。' : `${campaignSummary}，${releaseSummary}。`} actions={<>
-      {(api.demoMode || releases.canRead) && <Link className="button secondary" to="/releases">查看发布态势</Link>}
+    <PageHeader title="营销总览" description={api.demoMode ? '当前为静态预览，连接营销服务后显示运行数据。' : `${campaignSummary}，${releaseSummary}。`} actions={<>
       {(api.demoMode || canCreate) && <Link className="button primary" to={api.demoMode ? '/campaigns' : '/campaigns?create=true'}><Plus size={iconSize.navigation} aria-hidden="true" />{api.demoMode ? '查看活动入口' : '创建营销活动'}</Link>}
+      {(api.demoMode || releases.canRead) && <Link className="button secondary" to="/releases">查看发布态势</Link>}
     </>} />
     <DemoBanner />
     {!api.demoMode && campaigns.isError && <StateBanner tone="error" title="活动加载失败" detail={problemDetail(campaigns.error)} />}
@@ -113,6 +114,10 @@ export function DashboardPage() {
     </section>
     <section className="dashboard-grid">
       <Panel className="pulse-panel"><PanelHeader title="小时事件收入" aside={<div className="pulse-actions">
+        {!!points.length && !requiresTable && !showRows && <div className="chart-modes" role="group" aria-label="趋势图类型">
+          <button type="button" aria-pressed={area} aria-label="面积图" onClick={() => setArea(true)}><LineChart size={iconSize.navigation} /></button>
+          <button type="button" aria-pressed={!area} aria-label="柱状图" onClick={() => setArea(false)}><BarChart3 size={iconSize.navigation} /></button>
+        </div>}
         {!!points.length && !requiresTable && <button className="button secondary" type="button" onClick={() => setShowRows(!showRows)}>{showRows ? '查看趋势' : '查看明细'}</button>}
         {canOpenAnalysis && <Link className="text-button section-link" to="/analytics">衡量分析<ArrowUpRight size={iconSize.control} aria-hidden="true" /></Link>}
       </div>} />
@@ -134,13 +139,18 @@ export function DashboardPage() {
               <p className="chart-unit">事件收入（元）</p>
               <div className="chart-container">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={points} margin={chartMargin}>
-                    <CartesianGrid vertical={false} stroke="var(--line)" />
+                  <ComposedChart data={points} margin={chartMargin}>
+                    <defs><linearGradient id="income" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--chart)" stopOpacity={0.32} />
+                      <stop offset="100%" stopColor="var(--chart)" stopOpacity={0.02} />
+                    </linearGradient></defs>
+                    <CartesianGrid vertical={false} strokeDasharray="4 4" stroke="var(--line)" />
                     <XAxis dataKey="at" tickFormatter={value => displayTimeTick(value, 'hour')} interval="preserveStartEnd" minTickGap={20} tickLine={false} tick={{ fill: 'var(--ink-600)', fontSize: 'var(--text-xs)' }} />
                     <YAxis width="auto" tickFormatter={value => (Number(value) / 100).toLocaleString('zh-CN')} tickLine={false} axisLine={false} tick={{ fill: 'var(--ink-600)', fontSize: 'var(--text-xs)' }} />
                     <Tooltip labelFormatter={value => displayTimestamp(String(value))} formatter={value => formatMinor(Number(value))} cursor={{ fill: 'var(--canvas)' }} />
-                    <Bar dataKey="revenueMinor" name="事件收入" fill="var(--teal)" maxBarSize={42} radius={[5, 5, 0, 0]} isAnimationActive={false} />
-                  </BarChart>
+                    {area ? <Area type="monotone" dataKey="revenueMinor" name="事件收入" stroke="var(--chart)" strokeWidth={3} fill="url(#income)" dot={{ r: 3, fill: 'white' }} isAnimationActive={false} />
+                      : <Bar dataKey="revenueMinor" name="事件收入" fill="var(--primary)" maxBarSize={42} radius={[5, 5, 0, 0]} isAnimationActive={false} />}
+                  </ComposedChart>
                 </ResponsiveContainer>
               </div>
               <p className="chart-time">北京时间</p>

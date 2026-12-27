@@ -1,6 +1,8 @@
+import { PageIcon } from '../components/pageIcon'
 import { iconSize } from '../components/layoutTokens'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Building2, ChevronDown, ClipboardCheck, Command, Menu, Search, X } from 'lucide-react'
+import { Mark } from '../components/Mark'
+import { PanelLeftClose, PanelLeftOpen, Building2, ChevronDown, ClipboardCheck, Command, Menu, Search, X } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { navigation } from './navigation'
 import { useAuth } from '../shared/auth/useAuth'
@@ -20,6 +22,7 @@ declare global {
 }
 
 export function AppShell() {
+  const [compact, setCompact] = useState(false)
   const [navOpen, setNavOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [logoutOpen, setLogoutOpen] = useState(false)
@@ -39,6 +42,7 @@ export function AppShell() {
     [permissions, authenticated, auth.hasAnyPermission],
   )
   const searchable = useMemo(() => visibleNav.flatMap((group) => group.items.map(item => ({ ...item, group: group.label }))), [visibleNav])
+  const activeModule = searchable.find(item => item.path !== '/' && (location.pathname === item.path || location.pathname.startsWith(item.path + '/')))
   const results = searchable.filter((item) => item.label.toLowerCase().includes(query.trim().toLowerCase()))
   const canOpenGovernance = searchable.some(item => item.path === '/governance')
   const approvals = useApprovalPages(APPROVAL_STATUS.OPEN, authenticated, APPROVAL_PAGE_SIZES.MAX)
@@ -112,7 +116,7 @@ export function AppShell() {
   }, [navigate, searchable])
 
   return (
-    <div className="app-shell">
+    <div className={compact ? "app-shell compact" : "app-shell"}>
       <button className="skip-content" type="button" disabled={navOpen || searchOpen} onClick={() => document.getElementById('workspace-content')?.focus()}>跳到工作区</button>
       <aside id="console-navigation" inert={searchOpen} role={navOpen ? 'dialog' : undefined} aria-modal={navOpen || undefined} aria-label={navOpen ? '工作台菜单' : undefined} className={`sidebar ${navOpen ? 'open' : ''}`} onKeyDown={event => {
         if (!navOpen) return
@@ -122,7 +126,7 @@ export function AppShell() {
         if (event.shiftKey && event.target === navClose.current && lastLink) { event.preventDefault(); lastLink.focus() }
         if (!event.shiftKey && (event.target === lastLink || !lastLink)) { event.preventDefault(); navClose.current?.focus() }
       }}>
-        <div className="brand"><span className="brand-mark" aria-hidden="true">M</span><span><strong>Meridian</strong><small>营销中枢</small></span><button ref={navClose} className="mobile-close" type="button" onClick={() => setNavOpen(false)} aria-label="关闭菜单"><X size={iconSize.navigation} /></button></div>
+        <div className="brand"><Mark /><span><strong>Meridian</strong><small>营销中枢</small></span><button ref={navClose} className="mobile-close" type="button" onClick={() => setNavOpen(false)} aria-label="关闭菜单"><X size={iconSize.navigation} /></button></div>
         <nav aria-label="主导航">
           {visibleNav.map((group) => (
             <div className="nav-group" key={group.label}>
@@ -147,6 +151,9 @@ export function AppShell() {
       {navOpen && <button className="nav-backdrop" type="button" tabIndex={-1} aria-hidden="true" onClick={() => setNavOpen(false)} />}
       <main inert={navOpen || searchOpen}>
         <header className="topbar">
+          <button type="button" className="rail-toggle" aria-label={compact ? '展开导航' : '收起导航'} aria-expanded={!compact} aria-controls="console-navigation" onClick={() => setCompact(value => !value)}>
+            {compact ? <PanelLeftOpen size={iconSize.navigation} /> : <PanelLeftClose size={iconSize.navigation} />}
+          </button>
           <button ref={menuTrigger} className="mobile-menu" type="button" aria-label="打开菜单" aria-controls="console-navigation" aria-expanded={navOpen} onClick={() => setNavOpen(true)}><Menu size={iconSize.menu} /></button>
           <div className="tenant-switch" title="业务租户是货主。创建活动只能看见同一货主已投放的商品。切换需重新登录。">
             <span className="scope-icon"><Building2 size={iconSize.navigation} aria-hidden="true" /></span><div className="scope-info"><strong title={auth.tenantId}>业务租户 · {auth.tenantId || '未声明'}</strong><small title={`${orgLabel} · ${shopLabel}`}>{orgLabel} · {shopLabel}</small></div>
@@ -165,7 +172,7 @@ export function AppShell() {
         </header>
         <div id="workspace-content" tabIndex={-1}>
           <ErrorBoundary tenantId={auth.tenantId} actorId={auth.subject}>
-            <Outlet />
+            <PageIcon.Provider value={activeModule?.icon}><Outlet /></PageIcon.Provider>
           </ErrorBoundary>
         </div>
       </main>
