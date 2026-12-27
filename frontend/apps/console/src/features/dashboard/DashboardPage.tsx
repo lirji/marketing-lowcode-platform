@@ -6,7 +6,7 @@ import { BarChart3, LineChart, ArrowUpRight, CircleDollarSign, Clock3, Megaphone
 import { Area, Bar, ComposedChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Badge, DemoBanner, EmptyState, PageHeader, Panel, PanelHeader, StateBanner } from '../../components/ui'
+import { Badge, Button, DemoBanner, EmptyState, PageHeader, Panel, PanelHeader, StateBanner } from '../../components/ui'
 import { problemDetail } from '../../shared/api/problem'
 import { api } from '../../shared/api/client'
 import { ReleaseState } from '../../shared/api/schemas'
@@ -99,9 +99,9 @@ export function DashboardPage() {
       {(api.demoMode || releases.canRead) && <Link className="button secondary" to="/releases">查看发布态势</Link>}
     </>} />
     <DemoBanner />
-    {!api.demoMode && campaigns.isError && <StateBanner tone="error" title="活动加载失败" detail={problemDetail(campaigns.error)} />}
+    {!api.demoMode && campaigns.isError && <StateBanner tone="error" title="活动加载失败" detail={problemDetail(campaigns.error)} action={<Button type="button" disabled={campaigns.isFetching} onClick={() => void campaigns.refetch()}>重试加载</Button>} />}
     {!api.demoMode && dashboard.isError && <StateBanner tone="error" title="指标加载失败" detail={problemDetail(dashboard.error)} />}
-    {!api.demoMode && releases.isError && <StateBanner tone="error" title="发布清单加载失败" detail={problemDetail(releases.error)} />}
+    {!api.demoMode && releases.isError && <StateBanner tone="error" title="发布清单加载失败" detail={problemDetail(releases.error)} action={<Button type="button" disabled={releases.isFetching} onClick={() => void releases.refetch()}>重试加载</Button>} />}
     {!api.demoMode && series.isError && <StateBanner tone="error" title="序列加载失败" detail={problemDetail(series.error)} />}
     {coverage && coverage !== 'complete' && <StateBanner tone={coveredTotals ? 'info' : 'warn'} title={coverage === 'partial' ? '今日数据尚未齐全' : '今日数据未就绪'} detail={watermark ? `完整数据截至 ${displayTimestamp(watermark)}。` : '数据完整时间未知。'} />}
     <section className="metric-grid" aria-label="核心指标">

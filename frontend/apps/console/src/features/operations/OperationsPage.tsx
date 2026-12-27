@@ -4,7 +4,7 @@ import { RecordTable, RecordTime } from '../../components/RecordTable'
 import { FieldHint } from '../../components/FieldHint'
 import { Select } from '../../components/Select'
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Copy, RefreshCw, Search, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { api } from '../../shared/api/client'
@@ -35,6 +35,7 @@ function tabFromQuery(tab: string | null): (typeof tabs)[number] | undefined {
 export function OperationsPage() {
   const auth = useAuth()
   const [params, setParams] = useSearchParams()
+  const { state: returnState } = useLocation()
   const [active, setActive] = useState<(typeof tabs)[number]>(tabFromQuery(params.get('tab')) ?? '全链路查询')
   const visibleTabs = tabs.filter((tab) => {
     if (tab === '全链路查询' || tab === '发放') return auth.hasPermission('trace:read')
@@ -51,7 +52,7 @@ export function OperationsPage() {
     if (tab === '发放') next.set('tab', 'awards')
     else if (tab === '资金对账') next.set('tab', 'funding')
     else next.delete('tab')
-    setParams(next, { replace: true })
+    setParams(next, { replace: true, state: returnState })
   }
   return <div className="workspace operations-page"><PageHeader eyebrow="运营与客服" title="运营与客服" description="决策、报价、权益预占、旅程、触达与转化轨迹默认脱敏，并保留稳定原因码。" actions={<Button disabled title="敏感字段访问需独立工单接口"><ShieldCheck size={iconSize.control} />敏感字段访问</Button>} /><DemoBanner /><PageTabs label="运营查询分类" items={visibleTabs.map((tab) => ({ value: tab, label: tab }))} value={current} onChange={selectTab}>
     {current === '全链路查询' && <TraceSearch postingScope={auth.hasPermission('funding:reconcile') ? releaseScopeKey(auth) : undefined}

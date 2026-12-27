@@ -406,3 +406,64 @@
     background:var(--surface-muted);
   }
 }
+
+/* 返回路径和键盘操作在各业务工作区保持一致。 */
+.return-path {
+  display:flex; align-items:center; gap:var(--space-6);
+  max-width:var(--size-1600); margin:auto; padding:var(--space-16) var(--page-gutter) 0;
+  color:var(--primary); font-weight:600; text-decoration:none;
+}
+.return-path:hover { text-decoration:underline; }
+.return-path + .workspace { padding-top:var(--space-12); }
+.search-close {
+  display:grid; place-items:center; flex:none; border:0; background:var(--surface-muted);
+  width:var(--size-34); height:var(--size-34); border-radius:var(--radius-8); color:var(--ink-600);
+}
+.search-close:hover,.command-results button:focus-visible { background:var(--primary-soft); color:var(--brand-hover); }
+.command-results button:focus-visible { outline:var(--size-2) solid var(--primary); outline-offset:calc(-1 * var(--size-2)); }
+.search-help {
+  display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--space-8);
+  padding:var(--space-10) var(--space-16); border-top:var(--size-1) solid var(--line);
+  color:var(--ink-600); font-size:var(--text-xs);
+}
+.command-panel { max-block-size:90dvh; display:flex; flex-direction:column; }
+.command-results { overscroll-behavior:contain; min-height:0; }
+body:has(.modal-layer,.sidebar.open) { overflow:hidden; }
+.modal-card { overscroll-behavior:contain; max-block-size:90dvh; }
+:where(.workspace,.modal-card) :is(input,textarea,button,select,[tabindex]) { scroll-margin-block:var(--size-72); }
+.column-navigation button { min-height:var(--size-34); }
+@media (max-width:720px) {
+  .search-help span:last-child { display:none; }
+  .column-navigation button { min-height:var(--control-height); }
+}
+
+/* 表单与非阻塞反馈 */
+.state-message > svg { flex:none; margin-top:var(--space-2); }
+.empty-state .empty-symbol {
+  display:grid; place-items:center; width:var(--size-46); height:var(--size-46);
+  border-radius:var(--radius-14); background:var(--primary-soft); color:var(--primary);
+}
+.field > small[role=alert] { color:var(--red); }
+.modal-card > .modal-actions { padding:var(--space-16) var(--space-20); border:0; }
+.modal-card > header > button {
+  display:grid; place-items:center; min-width:var(--size-34); height:var(--size-34); border-radius:var(--radius-sm);
+}
+.modal-layer { overflow-y:auto; overscroll-behavior:contain; padding-block:5dvh; }
+.modal-layer:has(.modal-card) { align-items:center; }
+@media (max-width:720px) {
+  .modal-layer { padding-inline:var(--space-12); }
+  .modal-card > :is(header,form,.approval-detail,.danger-confirm) { padding:var(--space-16); }
+  .modal-card .modal-actions { flex-wrap:wrap; }
+}
+.tab-strip {
+  display:flex; min-width:0; gap:var(--space-4); align-items:center;
+  margin-bottom:var(--space-20);
+}
+.tab-strip .page-tabs { min-width:0; margin:0; scrollbar-width:thin; }
+.tab-step {
+  flex:none; display:grid; place-items:center; width:var(--size-34); height:var(--control-height);
+  border:var(--size-1) solid var(--line); border-radius:var(--radius-sm); color:var(--primary);
+  background:var(--paper);
+}
+.tab-step:disabled { color:var(--ink-500); background:var(--surface-muted); cursor:default; }
+.tab-step:enabled:hover { background:var(--primary-soft); }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { Badge, Button, EmptyState, PageHeader, Panel, PanelHeader, StateBanner } from '../../components/ui'
 import { FieldHint } from '../../components/FieldHint'
 import { RecordTable, RecordTime } from '../../components/RecordTable'
@@ -24,14 +24,15 @@ export function ReleaseBundlesPage() {
 function ReleaseBundles() {
   const auth = useAuth()
   const [params, setParams] = useSearchParams()
+  const { state: returnState } = useLocation()
   const campaignId = (params.get('campaignId') ?? '').trim()
   const scope = releaseScopeKey(auth)
   const canRead = auth.authenticated && auth.hasPermission('release:read') && !api.demoMode
   const canList = canRead && auth.hasPermission('campaign:read')
   const campaigns = useQuery({ queryKey: ['bundle-campaigns', scope], queryFn: api.campaigns, enabled: canList, retry: false })
   const [manualCampaign, setManualCampaign] = useState('')
-  const select = (newId: string) => setParams(newId ? { campaignId: newId } : {})
-  const updateVersion = (version: number) => setParams({ campaignId, version: String(version) })
+  const select = (newId: string) => setParams(newId ? { campaignId: newId } : {}, { state: returnState })
+  const updateVersion = (version: number) => setParams({ campaignId, version: String(version) }, { state: returnState })
   return <div className="workspace bundle-page">
     <PageHeader eyebrow="发布中心" title="活动组合发布" description="核对活动的决策与旅程版本，整体生效、回滚或预约发布。" actions={<Link className="button secondary" to="/releases">查看发布清单</Link>} />
     {!canRead ? <EmptyState title={api.demoMode ? '组合发布需要连接服务' : '没有组合读取权限'} detail="请连接营销服务并使用具备发布读取权限的身份。" /> : <>

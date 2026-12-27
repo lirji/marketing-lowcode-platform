@@ -15,8 +15,9 @@ function assetValue(value: string, column: string): string {
   return value
 }
 
-export function AssetTable({ rows, columns, label, editHref, search, bodyState }: {
+export function AssetTable({ rows, columns, label, editHref, editState, search, bodyState }: {
   rows: string[][]; columns: string[]; label: string; editHref?: (row: string[]) => string
+  editState?: { returnScope: string; fromAssetTab: 'audience' | 'benefit' }
   search?: { value: string; onChange: (value: string) => void; onRefresh: () => void; busy: boolean; countKnown: boolean }
   bodyState?: ReactNode
 }) {
@@ -34,7 +35,7 @@ export function AssetTable({ rows, columns, label, editHref, search, bodyState }
         {row.map((value, index) => <td key={columns[index]}>{columns[index] === '状态' ? <Badge tone={value === 'ACTIVE' || value === 'READY' ? 'good' : value === 'STALE' ? 'danger' : 'neutral'}>{assetValue(value, columns[index])}</Badge> : assetValue(value, columns[index])}</td>)}
         <td><div className="row-actions">
           <Button aria-label={`查看${row[0]}`} onClick={() => setSelected(row)}>查看详情</Button>
-          {editHref && <Link className="button secondary" to={editHref(row)} aria-label={`编辑${row[0]}`}>编辑新版本</Link>}
+          {editHref && <Link className="button secondary" to={editHref(row)} state={editState} aria-label={`编辑${row[0]}`}>编辑新版本</Link>}
         </div></td>
       </tr>)}
     </RecordTable>)}

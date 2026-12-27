@@ -1,7 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { BrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { LeaveBoundary } from './app/LeaveBoundary'
 import App from './App'
 import { AuthProvider } from './shared/auth/AuthContext'
 import { ErrorBoundary } from './components/ErrorBoundary'
@@ -32,18 +33,21 @@ window.addEventListener('unhandledrejection', (event) => {
   reportUnknownError(event.reason, { code: 'UNHANDLED_REJECTION' })
 })
 
+const router = createBrowserRouter([{
+  path: '*',
+  element: <AuthProvider><LeaveBoundary><App /></LeaveBoundary></AuthProvider>,
+}])
+
 const root = document.getElementById('root')!
 createRoot(root).render(
   <StrictMode>
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          {runtimeConfigError ? (
-            <div className="auth-error" role="alert"><h1>无法启动营销中枢</h1><p>{runtimeConfigError.message}</p></div>
-          ) : (
-            <AuthProvider><App /></AuthProvider>
-          )}
-        </BrowserRouter>
+        {runtimeConfigError ? (
+          <div className="auth-error" role="alert"><h1>无法启动营销中枢</h1><p>{runtimeConfigError.message}</p></div>
+        ) : (
+          <RouterProvider router={router} />
+        )}
       </QueryClientProvider>
     </ErrorBoundary>
   </StrictMode>,

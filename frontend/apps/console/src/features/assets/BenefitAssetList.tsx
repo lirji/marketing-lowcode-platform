@@ -1,3 +1,4 @@
+import { releaseScopeKey } from '../../shared/api/useReleasePages'
 import { useEffect, useState } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { api } from '../../shared/api/client'
@@ -39,6 +40,7 @@ export function BenefitAssetList() {
   return <Panel><PanelHeader title="权益最新版本" />
     <AssetTable label="权益" columns={['权益名称', '权益 ID', '版本', '绑定 SKU', '创建时间', '状态']} rows={rows}
       search={{ value: query, onChange: setQuery, onRefresh: () => { void page.refetch() }, busy: page.isFetching || searchPending, countKnown: !searchPending && Boolean(page.data) }} bodyState={bodyState}
+      editState={{ returnScope: releaseScopeKey(auth), fromAssetTab: 'benefit' }}
       editHref={auth.hasPermission('benefit:write') ? row => `/designers/benefit?benefitId=${encodeURIComponent(row[1])}` : undefined} />
     {!searchPending && page.isFetchNextPageError && <StateBanner tone="error" title="下一页权益加载失败" detail={problemDetail(page.error)} />}
     {!searchPending && page.isRefetchError && items.length > 0 && <StateBanner tone="error" title="权益刷新失败" detail="当前保留上次结果，请重试刷新。" />}

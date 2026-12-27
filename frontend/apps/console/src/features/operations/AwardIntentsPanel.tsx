@@ -101,7 +101,7 @@ export function AwardIntentsPanel() {
             </Select>
           </label>
         )}
-        {campaigns.isError && <StateBanner tone="error" title="活动列表加载失败" detail={problemDetail(campaigns.error)} />}
+        {campaigns.isError && <StateBanner tone="error" title="活动列表加载失败" detail={problemDetail(campaigns.error)} action={<Button type="button" disabled={campaigns.isFetching} onClick={() => void campaigns.refetch()}>重试加载</Button>} />}
         {intents.isError && <StateBanner tone="error" title="发放指令加载失败" detail={problemDetail(intents.error)} />}
         {!api.demoMode && !campaignId && <EmptyState title="请先选择活动" detail="发放列表必须带 campaignId，未选择时不会请求。" />}
         {!api.demoMode && campaignId && !intents.isPending && rows.length === 0 && !intents.isError && (

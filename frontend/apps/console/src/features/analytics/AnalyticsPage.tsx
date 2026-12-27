@@ -1,7 +1,7 @@
 import { iconSize, chartMargin } from '../../components/layoutTokens'
 import { displayTimestamp, displayTimeTick } from '../../components/dateTime'
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { ArrowUpRight, Download, RefreshCw } from 'lucide-react'
 import { Badge, Button, EmptyState, PageHeader, Panel, PanelHeader, StateBanner } from '../../components/ui'
@@ -32,13 +32,14 @@ function AnalyticsWorkspace({ scope }: { scope: string }) {
   const [selection, setSelection] = useState<{ period: AnalyticsPeriod | 'CUSTOM'; range: AnalyticsRange }>(() => ({ period: 'TODAY', range: analyticsRange('TODAY') }))
   const [customOpen, setCustomOpen] = useState(false)
   const [params, setParams] = useSearchParams()
+  const { state: returnState } = useLocation()
   const campaignId = params.get('campaignId') ?? ''
   const [downloadError, setDownloadError] = useState<string>()
   const setCampaignId = (nextId: string) => {
     const next = new URLSearchParams(params)
     if (nextId) next.set('campaignId', nextId)
     else next.delete('campaignId')
-    setParams(next)
+    setParams(next, { state: returnState })
     setDownloadError(undefined)
   }
   const canRead = !api.demoMode && auth.hasPermission('measurement:read')

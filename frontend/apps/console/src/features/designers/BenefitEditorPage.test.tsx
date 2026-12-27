@@ -131,6 +131,23 @@ describe('BenefitEditorPage SKU binding', () => {
     expect(screen.queryByRole('option', { name: /mock-coupon-ha-80/ })).not.toBeInTheDocument()
   })
 
+  it('keeps unsaved input until a change of benefit is confirmed', async () => {
+    demoMode = false
+    mocks.benefits.mockResolvedValue([liveBenefit])
+    const user = userEvent.setup()
+    renderEditor()
+    const choose = await screen.findByRole('button', { name: '选择权益：coupon-live' })
+    const field = screen.getByRole('textbox', { name: '权益 ID' })
+    await user.type(field, 'local')
+    await user.click(choose)
+    await user.click(screen.getByRole('button', { name: '继续编辑' }))
+    expect(field).toHaveValue('local')
+    await user.click(choose)
+    await user.click(screen.getByRole('button', { name: '放弃修改并切换' }))
+    expect(field).toHaveValue('coupon-live')
+    expect(screen.queryByText('有未保存更改')).not.toBeInTheDocument()
+  })
+
   it('opens a benefit only when benefitId is in the URL', async () => {
     demoMode = false
     mocks.benefits.mockResolvedValue([

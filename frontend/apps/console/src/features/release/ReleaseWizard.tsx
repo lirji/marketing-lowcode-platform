@@ -73,12 +73,12 @@ function ScopedReleaseWizard({ open, onClose, onRequestActivate }: ReleaseWizard
   })
   const choice = definition.data ? releaseChoice(definition.data.dialect) : undefined
   const benefits = useQuery({
-    queryKey: ['benefits'],
+    queryKey: ['benefits', releaseScopeKey(auth)],
     queryFn: api.benefits,
     enabled: open && choice?.runtime === 'decision' && auth.hasPermission('benefit:read'),
   })
   const skus = useQuery({
-    queryKey: ['benefit-skus', 'ACTIVE'],
+    queryKey: ['benefit-skus', 'ACTIVE', releaseScopeKey(auth)],
     queryFn: () => api.benefitSkus('ACTIVE'),
     enabled: open && choice?.runtime === 'decision' && auth.hasPermission('benefit:read'),
   })
@@ -109,11 +109,13 @@ function ScopedReleaseWizard({ open, onClose, onRequestActivate }: ReleaseWizard
     const benefit = benefitsByReference.get(reference)
     return benefit?.status === 'ACTIVE' && Boolean(benefit.benefitSkuId && activeSkuIds.has(benefit.benefitSkuId))
   }))
-  const preflightPending = choice?.runtime === 'decision' && (benefits.isLoading || skus.isLoading)
+  const preflightPending = choice?.runtime === 'decision' && (benefits.isFetching || skus.isFetching)
+  const catalogFailed = choice?.runtime === 'decision' && (benefits.isError || skus.isError)
   const stageBlocker = !selected ? '请选择已批准定义'
     : !choice ? '该定义不是 decision 或 journey runtime 支持的 dialect'
       : choice.runtime === 'decision' && !auth.hasPermission('benefit:read') ? '缺少 benefit:read，无法核对 ACTIVE SKU'
         : preflightPending ? '正在核对权益绑定'
+          : catalogFailed ? '权益目录读取失败，暂时无法确认绑定'
           : !benefitReady ? '权益未绑定同租户 ACTIVE SKU，不能暂存'
             : !compile.data?.report.valid || !compile.data.artifact ? '请先完成有效编译并读取制品'
               : !auth.hasPermission('release:write') ? '缺少 release:write'
@@ -199,7 +201,12 @@ function ScopedReleaseWizard({ open, onClose, onRequestActivate }: ReleaseWizard
       <section>
         <header><Badge tone={selected ? 'good' : 'warn'}>1</Badge><strong>选择已批准定义</strong></header>
         {approvals.isError && <StateBanner tone="error" title="审核单加载失败" detail={problemDetail(approvals.error)} />}
-        {definition.isError && <StateBanner tone="error" title="冻结定义加载失败" detail={problemDetail(definition.error)} />}
+        {catalogFailed && <StateBanner tone="error" title="权益绑定核对失败" detail="请重新读取目录后再暂存，重试不会触发编译或发布。"
+          action={<Button disabled={preflightPending} onClick={() => {
+            if (benefits.isError) void benefits.refetch()
+            if (skus.isError) void skus.refetch()
+          }}>重试核对目录</Button>} />}
+        {definition.isError && <StateBanner tone="error" title="冻结定义加载失败" detail={problemDetail(definition.error)} action={<Button type="button" disabled={definition.isFetching} onClick={() => void definition.refetch()}>重试加载</Button>} />}
         <label className="field"><span>批准单 / 冻结版本</span><Select aria-label="批准单 / 冻结版本" value={caseId} onChange={(event) => selectApproval(event.target.value)} disabled={api.demoMode || !auth.hasPermission('definition:read')}>
           <option value="">请选择</option>
           {approved.map((item: ApprovalView) => <option value={item.caseId} key={item.caseId}>{item.definitionId} · v{item.definitionVersion} · {item.caseId}</option>)}

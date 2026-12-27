@@ -1,7 +1,7 @@
 import { PageIcon } from './pageIcon'
 import { iconSize } from './layoutTokens'
 import { useContext, useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
-import { X } from 'lucide-react'
+import { CircleAlert, CircleCheck, Inbox, Info, LoaderCircle, X } from 'lucide-react'
 import { runtimeConfig } from '../shared/config/runtime'
 
 export function PageHeader({ eyebrow, title, description, meta, actions }: {
@@ -37,7 +37,8 @@ export function PanelHeader({ eyebrow, title, aside }: { eyebrow?: string; title
 }
 
 export function StateBanner({ tone, title, detail, action }: { tone: 'loading' | 'error' | 'warn' | 'success' | 'info'; title: string; detail: string; action?: ReactNode }) {
-  return <div className={`state-banner ${tone}${action ? ' with-action' : ''}`}><div className="state-message" role={tone === 'error' ? 'alert' : 'status'}><i aria-hidden="true" /><div><strong>{title}</strong><span>{detail}</span></div></div>{action}</div>
+  const Symbol = tone === 'error' || tone === 'warn' ? CircleAlert : tone === 'success' ? CircleCheck : tone === 'loading' ? LoaderCircle : Info
+  return <div className={`state-banner ${tone}${action ? ' with-action' : ''}`}><div className="state-message" role={tone === 'error' ? 'alert' : 'status'}><Symbol aria-hidden="true" size={iconSize.navigation} /><div><strong>{title}</strong><span>{detail}</span></div></div>{action}</div>
 }
 
 export function DemoBanner() {
@@ -95,5 +96,5 @@ export function Modal({ title, description, children, onClose }: { title: string
 }
 
 export function EmptyState({ title, detail, action }: { title: string; detail: string; action?: ReactNode }) {
-  return <div className="empty-state"><span>◇</span><h3>{title}</h3><p>{detail}</p>{action}</div>
+  return <div className="empty-state"><span aria-hidden="true" className="empty-symbol"><Inbox size={iconSize.menu} /></span><h3>{title}</h3><p>{detail}</p>{action}</div>
 }

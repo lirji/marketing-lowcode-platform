@@ -1,3 +1,5 @@
+import { useEditProtection } from '../../app/leaveState'
+import { releaseScopeKey } from '../../shared/api/useReleasePages'
 import { iconSize } from '../../components/layoutTokens'
 import { CAMPAIGN_TYPE, isKnownCampaignType } from '../../shared/model/campaignType'
 import { displayTimestamp } from '../../components/dateTime'
@@ -97,12 +99,12 @@ export function ReferralDesignerPage() {
   const live = !api.demoMode && Boolean(campaignId) && canWrite && campaign?.campaignType === CAMPAIGN_TYPE.REFERRAL
 
   const benefits = useQuery({
-    queryKey: ['benefits'],
+    queryKey: ['benefits', releaseScopeKey(auth)],
     queryFn: api.benefits,
     enabled: !api.demoMode && auth.hasPermission('benefit:read'),
   })
   const skus = useQuery({
-    queryKey: ['benefit-skus', 'ACTIVE'],
+    queryKey: ['benefit-skus', 'ACTIVE', releaseScopeKey(auth)],
     queryFn: () => api.benefitSkus('ACTIVE'),
     enabled: !api.demoMode && auth.hasPermission('benefit:read'),
   })
@@ -204,6 +206,7 @@ export function ReferralDesignerPage() {
   })
 
   const errors = fieldErrors
+  useEditProtection(status === 'dirty', saveMutation.isPending || validateMutation.isPending || simulateMutation.isPending)
   const actionError = saveMutation.error ?? validateMutation.error ?? simulateMutation.error
   const catalogError = benefits.isError ? catalogProblemDetail(benefits.error, auth.tenantId) : skus.isError ? catalogProblemDetail(skus.error, auth.tenantId) : undefined
   const eyebrow = campaignId ? `活动 ID · ${campaignId}` : '低代码设计'
@@ -256,7 +259,11 @@ export function ReferralDesignerPage() {
         {(actionError || loadError) && <StateBanner tone="error" title="设计器操作失败" detail={loadError ?? problemDetail(actionError)} />}
         {notice && <StateBanner tone={notice.includes('异常') || notice.includes('错误') ? 'warn' : 'success'} title="操作结果" detail={notice} />}
         {loadErrors.length > 0 && <StateBanner tone="warn" title="已保存图与当前合同不完全一致" detail={loadErrors.map((item) => item.message).join('；')} />}
-        {catalogError && <StateBanner tone="error" title="权益或 SKU 目录不可用" detail={catalogError} />}
+        {catalogError && <StateBanner tone="error" title="权益或 SKU 目录不可用" detail={catalogError}
+          action={<Button disabled={benefits.isFetching || skus.isFetching} onClick={() => {
+            if (benefits.isError) void benefits.refetch()
+            if (skus.isError) void skus.refetch()
+          }}>重试加载目录</Button>} />}
       </>}
     >
       <div className="designer-content">

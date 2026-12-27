@@ -1,6 +1,6 @@
 import { Select } from '../../components/Select'
 import { skuFaceValue, validityLabel } from './skuDisplay'
-import { Badge, EmptyState, StateBanner } from '../../components/ui'
+import { Badge, Button, EmptyState, StateBanner } from '../../components/ui'
 import type { BenefitSku } from '../../shared/api/schemas'
 
 const WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日']
@@ -41,6 +41,7 @@ export function SkuPickerField({
   disabled,
   skus,
   loading,
+  onRetry,
   error,
 }: {
   value: string
@@ -48,6 +49,7 @@ export function SkuPickerField({
   disabled?: boolean
   skus: BenefitSku[]
   loading?: boolean
+  onRetry?: () => void
   error?: string
 }) {
   const selected = skus.find((item) => item.skuId === value)
@@ -56,7 +58,7 @@ export function SkuPickerField({
     return <div className="sku-bind" aria-busy="true"><div className="skeleton-list" data-testid="sku-skeleton"><i /></div></div>
   }
   if (error) {
-    return <div className="sku-bind"><StateBanner tone="error" title="SKU 目录加载失败" detail={error} /></div>
+    return <div className="sku-bind"><StateBanner tone="error" title="SKU 目录加载失败" detail={error} action={onRetry && <Button onClick={onRetry}>重试加载目录</Button>} /></div>
   }
   if (skus.length === 0 && !value) {
     return (

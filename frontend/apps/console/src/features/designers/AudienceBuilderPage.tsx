@@ -1,3 +1,5 @@
+import { useDraftSwitch } from '../../components/useDraftSwitch'
+import { useEditProtection } from '../../app/leaveState'
 import { iconSize } from '../../components/layoutTokens'
 import { useSearchParams } from 'react-router-dom'
 import { RecordTable } from '../../components/RecordTable'
@@ -83,6 +85,7 @@ function AudienceEditor({ selectedId }: { selectedId: string }) {
   const [notice, setNotice] = useState('')
   const [selectionError, setSelectionError] = useState('')
   const [hydrated, setHydrated] = useState(false)
+  const [savedName, setSavedName] = useState('')
   const [savedRule, setSavedRule] = useState('')
   const pendingSnapshot = useRef<{ target: ProfileTarget; key: string } | undefined>(undefined)
   const canWrite = auth.hasPermission('audience:write')
@@ -98,6 +101,7 @@ function AudienceEditor({ selectedId }: { selectedId: string }) {
     setName('')
     setMatch('ALL')
     setConditions([])
+    setSavedName('')
     setSavedRule('')
   }
   const applySegment = (item: AudienceView) => {
@@ -105,6 +109,7 @@ function AudienceEditor({ selectedId }: { selectedId: string }) {
     setSegmentId(item.segmentId)
     setVersion(item.version)
     setName(item.name)
+    setSavedName(item.name)
     const selectedMatch = item.rule?.match === 'ANY' ? 'ANY' : 'ALL'
     const selectedConditions = fromAudience(item)
     setMatch(selectedMatch)
@@ -135,6 +140,7 @@ function AudienceEditor({ selectedId }: { selectedId: string }) {
     onSuccess: (value, input) => {
       setSegmentId(value.segmentId)
       setVersion(value.version)
+      setSavedName(input.name)
       setSavedRule(JSON.stringify(input.rule))
       setNotice(`已写入 ${value.businessNo ?? value.segmentId} v${value.version}`)
       void queryClient.invalidateQueries({ queryKey: ['audiences'] })
@@ -153,6 +159,9 @@ function AudienceEditor({ selectedId }: { selectedId: string }) {
   const supported = conditions.length > 0 && conditions.every((condition) => profileSource.data?.fieldIds.includes(condition.field))
   const clean = !!segmentId && version !== undefined && !selectionError && JSON.stringify(currentRule) === savedRule
   const busy = save.isPending || estimate.isPending || snapshot.isPending
+  const changed = name !== savedName || (savedRule ? JSON.stringify(currentRule) !== savedRule : !!conditions.length || match !== 'ALL')
+  useEditProtection(changed, save.isPending || snapshot.isPending)
+  const { switchTo, dialog } = useDraftSwitch(changed, busy)
   const canCompute = configured && supported && clean && !busy
   const shownEstimate = clean && sameTarget(estimate.variables) ? estimate.data : undefined
   const shownSnapshot = clean && sameTarget(snapshot.variables?.target) ? snapshot.data : undefined
@@ -180,14 +189,15 @@ function AudienceEditor({ selectedId }: { selectedId: string }) {
       })}><Save size={iconSize.control} />保存规则</Button>}
     </>}
     notices={<>
+      {dialog}
       {selectionError && <StateBanner tone="error" title="无法打开所选人群" detail={selectionError} />}
       {canRead && profileSource.data?.enabled === false && <StateBanner tone="info" title="画像来源尚未接入" detail="当前租户可以保存圈选规则。开通商城会员画像后可预估人数和生成快照。" />}
-      {profileSource.isError && <StateBanner tone="error" title="画像来源状态加载失败" detail={problemDetail(profileSource.error)} />}
+      {profileSource.isError && <StateBanner tone="error" title="画像来源状态加载失败" detail={problemDetail(profileSource.error)} action={<Button type="button" disabled={profileSource.isFetching} onClick={() => void profileSource.refetch()}>重试加载</Button>} />}
       {clean && estimate.isError && sameTarget(estimate.variables) && <StateBanner tone="error" title="人数预估失败" detail={problemDetail(estimate.error)} />}
       {clean && snapshot.isError && sameTarget(snapshot.variables?.target) && <StateBanner tone="error" title="快照保存失败" detail={problemDetail(snapshot.error)} />}
       {notice && <StateBanner tone="success" title="已写入控制面" detail={notice} />}
-      {audiences.isError && <StateBanner tone="error" title="人群加载失败" detail={problemDetail(audiences.error)} />}
-      {fields.isError && <StateBanner tone="error" title="字段目录加载失败" detail={problemDetail(fields.error)} />}
+      {audiences.isError && <StateBanner tone="error" title="人群加载失败" detail={problemDetail(audiences.error)} action={<Button type="button" disabled={audiences.isFetching} onClick={() => void audiences.refetch()}>重试加载</Button>} />}
+      {fields.isError && <StateBanner tone="error" title="字段目录加载失败" detail={problemDetail(fields.error)} action={<Button type="button" disabled={fields.isFetching} onClick={() => void fields.refetch()}>重试加载</Button>} />}
       {save.isError && <StateBanner tone="error" title="保存失败" detail={problemDetail(save.error)} />}
     </>}
   >
@@ -196,8 +206,11 @@ function AudienceEditor({ selectedId }: { selectedId: string }) {
       <label className="field"><span>已保存版本</span>
         <Select aria-label="已保存版本" disabled={busy} value={segmentId} onChange={(event) => {
           const item = (audiences.data ?? []).find((row) => row.segmentId === event.target.value)
-          if (item) applySegment(item)
-          else resetDraft()
+          switchTo(item?.name || '新人群', () => {
+            setNotice('')
+            if (item) applySegment(item)
+            else resetDraft()
+          })
         }}>
           <option value="">新人群（保存后分配）</option>
           {(audiences.data ?? []).map((item) => <option key={item.segmentId} value={item.segmentId}>{item.name} · {item.businessNo ?? item.segmentId} v{item.version}</option>)}

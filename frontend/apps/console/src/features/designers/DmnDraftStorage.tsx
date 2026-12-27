@@ -1,3 +1,4 @@
+import { useEditProtection } from '../../app/leaveState'
 import { useEffect, useRef, useState } from 'react'
 import { Select } from '../../components/Select'
 import { displayTimestamp } from '../../components/dateTime'
@@ -50,12 +51,7 @@ export function DmnDraftStorage({ table, onRestore }: { table: DmnTable; onResto
   }, [canList, listAttempt])
 
   const dirty = fingerprint !== baseline
-  useEffect(() => {
-    if (!dirty) return
-    const beforeUnload = (event: BeforeUnloadEvent) => { event.preventDefault() }
-    window.addEventListener('beforeunload', beforeUnload)
-    return () => window.removeEventListener('beforeunload', beforeUnload)
-  }, [dirty])
+  useEditProtection(dirty, busy === 'save')
 
   const load = async (id: string, firstBinding = false) => {
     if (!id || !canRead || busy) return

@@ -65,9 +65,9 @@ async function latestOffer(campaignId: string) {
 export function CampaignWorkbench() {
   const { campaignId = '' } = useParams()
   const location = useLocation()
-  const listSearch = typeof location.state?.listSearch === 'string' ? location.state.listSearch : ''
   const auth = useAuth()
   const scope = releaseScopeKey(auth)
+  const listSearch = location.state?.returnScope === scope && typeof location.state.listSearch === 'string' ? location.state.listSearch : ''
   const campaigns = useQuery({ queryKey: ['campaigns', scope], queryFn: api.campaigns, enabled: !api.demoMode })
   const campaign = campaigns.data?.find(item => item.id === campaignId)
   return <div className="workspace campaign-workbench">
@@ -78,11 +78,12 @@ export function CampaignWorkbench() {
       : campaigns.isPending ? <StateBanner tone="loading" title="正在读取活动" detail="正在核对当前身份可见的活动范围。" />
       : campaigns.isError ? <StateBanner tone="error" title="活动加载失败" detail={problemDetail(campaigns.error)} action={<Button onClick={() => void campaigns.refetch()}>重试</Button>} />
       : !campaign || campaign.campaignType !== CAMPAIGN_TYPE.STANDARD ? <EmptyState title="当前活动不可用" detail="此入口用于当前身份可见的标准营销活动。" />
-      : <Workbench key={`${scope}:${campaign.id}`} campaign={campaign} scope={scope} />}
+      : <Workbench key={`${scope}:${campaign.id}`} campaign={campaign} scope={scope} listSearch={listSearch} />}
   </div>
 }
 
-function Workbench({ campaign, scope }: { campaign: Campaign; scope: string }) {
+function Workbench({ campaign, scope, listSearch }: { campaign: Campaign; scope: string; listSearch: string }) {
+  const back = { fromWorkbench: campaign.id, listSearch, returnScope: scope }
   const auth = useAuth()
   const canRead = auth.hasPermission('definition:read')
   const canWrite = canRead && auth.hasPermission('definition:write')
@@ -141,7 +142,7 @@ function Workbench({ campaign, scope }: { campaign: Campaign; scope: string }) {
         : definition ? <Panel className="campaign-offer">
           <PanelHeader title={`Offer 规则 v${definition.version}`} aside={<>
             <Badge tone={definition.status === OFFER_VERSION_STATUS.RELEASED ? 'good' : 'neutral'}>{offerStatusLabel[definition.status] ?? definition.status}</Badge>
-            <Link className="button secondary" to={`/designers/offer?${campaignQuery}`}>打开 Offer 设计器</Link>
+            <Link state={back} className="button secondary" to={`/designers/offer?${campaignQuery}`}>打开 Offer 设计器</Link>
           </>} />
           {definition.businessNo && <p className="field-hint">规则编号 {definition.businessNo}</p>}
           {config && <dl className="workbench-facts">
@@ -162,7 +163,7 @@ function Workbench({ campaign, scope }: { campaign: Campaign; scope: string }) {
           </div>}
         </Panel> : definition === null && campaign.shopId && canWrite
           ? <ThresholdTemplate campaign={campaign} scope={scope} onSaved={afterChange} />
-          : <Panel><EmptyState title="此活动尚无 Offer 规则" detail={findNext} action={canWrite && <Link className="button secondary" to={`/designers/offer?${campaignQuery}`}>打开 Offer 设计器</Link>} /></Panel>}
+          : <Panel><EmptyState title="此活动尚无 Offer 规则" detail={findNext} action={canWrite && <Link state={back} className="button secondary" to={`/designers/offer?${campaignQuery}`}>打开 Offer 设计器</Link>} /></Panel>}
     </section>
     {definition && config && canSimulate && <section className="campaign-workbench-section" id="activity-validation" tabIndex={-1} aria-label="试跑与版本对比">
       <OfferTrial key={`${definition.definitionId}:${definition.version}`} definition={definition} config={config} />
@@ -173,9 +174,9 @@ function Workbench({ campaign, scope }: { campaign: Campaign; scope: string }) {
         <PanelHeader title="审核与发布" />
         <p className="field-hint">规则批准后，在发布中心编译和暂存指定版本。</p>
         <div className="action-bar workbench-actions">
-          {canRead && <Link className="button secondary" to="/governance">查看审核</Link>}
-          {auth.hasPermission('release:read') && <><Link className="button secondary" to="/releases">打开发布中心</Link><Link className="button secondary" to={`/releases/bundles?${campaignQuery}`}>查看活动组合发布</Link></>}
-          {auth.hasPermission('measurement:read') && <Link className="button secondary" to={`/analytics?${campaignQuery}`}>查看活动报表</Link>}
+          {canRead && <Link state={back} className="button secondary" to="/governance">查看审核</Link>}
+          {auth.hasPermission('release:read') && <><Link state={back} className="button secondary" to="/releases">打开发布中心</Link><Link state={back} className="button secondary" to={`/releases/bundles?${campaignQuery}`}>查看活动组合发布</Link></>}
+          {auth.hasPermission('measurement:read') && <Link state={back} className="button secondary" to={`/analytics?${campaignQuery}`}>查看活动报表</Link>}
         </div>
       </Panel>
     </section>
@@ -184,8 +185,8 @@ function Workbench({ campaign, scope }: { campaign: Campaign; scope: string }) {
         <PanelHeader title="履约与对账" />
         <p className="field-hint">按交易订单号核对营销决策。补贴流水按确认和退款的实际入账时间查询。</p>
         <div className="action-bar workbench-actions">
-          {canTrace && <Link className="button secondary" to="/operations?traceKind=order">按订单查营销轨迹</Link>}
-          {canReconcile && <Link className="button secondary"
+          {canTrace && <Link state={back} className="button secondary" to="/operations?traceKind=order">按订单查营销轨迹</Link>}
+          {canReconcile && <Link state={back} className="button secondary"
             to={`/operations?tab=funding&postingCampaignId=${encodeURIComponent(campaign.id)}`}>查看本活动补贴流水</Link>}
         </div>
       </Panel>

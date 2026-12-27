@@ -1,3 +1,4 @@
+import { ReturnPath } from './ReturnPath'
 import { PageIcon } from '../components/pageIcon'
 import { iconSize } from '../components/layoutTokens'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -43,7 +44,8 @@ export function AppShell() {
   )
   const searchable = useMemo(() => visibleNav.flatMap((group) => group.items.map(item => ({ ...item, group: group.label }))), [visibleNav])
   const activeModule = searchable.find(item => item.path !== '/' && (location.pathname === item.path || location.pathname.startsWith(item.path + '/')))
-  const results = searchable.filter((item) => item.label.toLowerCase().includes(query.trim().toLowerCase()))
+  const words = query.trim().toLowerCase().split(/\s+/)
+  const results = searchable.filter(item => words.every(word => (item.label + ' ' + item.group).toLowerCase().includes(word)))
   const canOpenGovernance = searchable.some(item => item.path === '/governance')
   const approvals = useApprovalPages(APPROVAL_STATUS.OPEN, authenticated, APPROVAL_PAGE_SIZES.MAX)
   const releases = useReleasePages(ReleaseState.ACTIVE)
@@ -60,6 +62,14 @@ export function AppShell() {
   const shopLabel = auth.shops.includes('*') || auth.shops.length === 0 ? '全部店铺' : auth.shops.join(' / ')
 
   useEffect(() => setNavOpen(false), [location.pathname])
+  useEffect(() => {
+    const active = document.querySelector<HTMLElement>('#console-navigation .nav-item.active')
+    const nav = active?.closest('nav')
+    if (!nav || !active) return
+    const bounds = nav.getBoundingClientRect()
+    const row = active.getBoundingClientRect()
+    if (row.top < bounds.top || row.bottom > bounds.bottom) nav.scrollTop += row.top - bounds.top - (bounds.height - row.height) / 2
+  }, [location.pathname, navOpen, compact])
   useEffect(() => {
     if (!searchOpen) return
     return () => { requestAnimationFrame(() => searchTrigger.current?.focus()) }
@@ -78,6 +88,7 @@ export function AppShell() {
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        if (document.querySelector('.modal-card,[role="alertdialog"]') || event.isComposing) return
         event.preventDefault()
         setNavOpen(false)
         setQuery('')
@@ -172,6 +183,7 @@ export function AppShell() {
         </header>
         <div id="workspace-content" tabIndex={-1}>
           <ErrorBoundary tenantId={auth.tenantId} actorId={auth.subject}>
+            <ReturnPath />
             <PageIcon.Provider value={activeModule?.icon}><Outlet /></PageIcon.Provider>
           </ErrorBoundary>
         </div>
@@ -179,16 +191,26 @@ export function AppShell() {
       {searchOpen && (
         <div className="modal-layer" role="dialog" aria-modal="true" aria-labelledby="command-title" onMouseDown={() => setSearchOpen(false)}>
           <section className="command-panel" onMouseDown={event => event.stopPropagation()} onKeyDown={event => {
-            if (event.key !== 'Tab') return
+            if (event.nativeEvent.isComposing) return
             const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('input, button'))
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+              event.preventDefault()
+              const list = controls.filter(control => !control.classList.contains('search-close'))
+              const step = event.key === 'ArrowDown' ? 1 : -1
+              const index = list.indexOf(document.activeElement as HTMLElement)
+              list[(Math.max(0, index) + step + list.length) % list.length]?.focus()
+              return
+            }
+            if (event.key !== 'Tab') return
             const first = controls[0], last = controls.at(-1)
             if (event.shiftKey && event.target === first) { event.preventDefault(); last?.focus() }
             if (!event.shiftKey && event.target === last) { event.preventDefault(); first?.focus() }
           }}>
-            <div className="command-input"><Search size={iconSize.navigation} aria-hidden="true" /><h2 id="command-title" className="sr-only">全局搜索</h2><input autoFocus aria-label="模块名称" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="输入模块名称…" onKeyDown={event => {
-              if (event.key === 'Enter' && results[0]) { navigate(results[0].path); setSearchOpen(false) }
-            }} /><kbd>ESC</kbd></div>
+            <div className="command-input"><Search size={iconSize.navigation} aria-hidden="true" /><h2 id="command-title" className="sr-only">全局搜索</h2><input autoFocus aria-label="模块名称" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜索模块或分组…" onKeyDown={event => {
+              if (!event.nativeEvent.isComposing && event.key === 'Enter' && results[0]) { navigate(results[0].path); setSearchOpen(false) }
+            }} /><button type="button" className="search-close" aria-label="关闭搜索" onClick={() => setSearchOpen(false)}><X size={iconSize.navigation} /></button></div>
             <div className="command-results">{results.length ? results.map(({ label, path, group, icon: Icon }) => <button key={path} type="button" onClick={() => { navigate(path); setSearchOpen(false) }}><Icon size={iconSize.control} /><span>{label}</span><small>{group}</small></button>) : <p role="status">没有匹配的模块</p>}</div>
+            <footer className="search-help"><span aria-live="polite">{results.length} 个结果</span><span>↑ ↓ 选择 Enter 打开 Esc 关闭</span></footer>
           </section>
         </div>
       )}

@@ -23,7 +23,10 @@ export function ColumnNavigation({ target, label }: { target: RefObject<HTMLDivE
 
   function move(direction: number) {
     const node = target.current
-    if (node) node.scrollLeft += direction * Math.max(100, node.clientWidth * 0.65)
+    if (!node) return
+    const fixed = node.querySelector('table.has-actions thead th:last-child')?.getBoundingClientRect().width ?? 0
+    // 操作列不参与可见范围，窄屏逐段浏览时相邻两屏保留上下文。
+    node.scrollLeft += direction * Math.max(1, Math.floor((node.clientWidth - fixed) * 0.85))
   }
 
   return edges ? (

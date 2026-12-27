@@ -1,3 +1,4 @@
+import { releaseScopeKey } from '../../shared/api/useReleasePages'
 import { useEffect, useState } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { api } from '../../shared/api/client'
@@ -39,6 +40,7 @@ export function AudienceAssetList() {
   return <Panel><PanelHeader title="人群最新版本" />
     <AssetTable label="人群" columns={['人群名称', '人群 ID', '版本', '规则指纹', '创建时间', '状态']} rows={rows}
       search={{ value: query, onChange: setQuery, onRefresh: () => { void page.refetch() }, busy: page.isFetching || searchPending, countKnown: !searchPending && Boolean(page.data) }} bodyState={bodyState}
+      editState={{ returnScope: releaseScopeKey(auth), fromAssetTab: 'audience' }}
       editHref={auth.hasPermission('audience:write') ? row => `/designers/audience?segmentId=${encodeURIComponent(row[1])}` : undefined} />
     {!searchPending && page.isFetchNextPageError && <StateBanner tone="error" title="下一页人群加载失败" detail={problemDetail(page.error)} />}
     {!searchPending && page.isRefetchError && items.length > 0 && <StateBanner tone="error" title="人群刷新失败" detail="当前保留上次结果，请重试刷新。" />}

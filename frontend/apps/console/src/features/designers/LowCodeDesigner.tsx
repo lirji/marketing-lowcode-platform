@@ -1,3 +1,5 @@
+import { useEditProtection } from '../../app/leaveState'
+import { releaseScopeKey } from '../../shared/api/useReleasePages'
 import { NodeGlyph } from './NodeGlyph'
 import { iconSize, canvasFit, canvasGrid } from '../../components/layoutTokens'
 import { RecordTable } from '../../components/RecordTable'
@@ -8,7 +10,7 @@ import {
   useEdgesState, useNodesState, type Connection, type Edge, type NodeProps, type ReactFlowInstance,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Maximize2, Minimize2, AlertTriangle, CheckCircle2, ChevronRight, FlaskConical, Redo2, Save, Send, Trash2, Undo2 } from 'lucide-react'
 import { Badge, Button, Panel, StateBanner } from '../../components/ui'
 import { problemDetail } from '../../shared/api/problem'
@@ -68,6 +70,7 @@ export function LowCodeDesigner({
   const auth = useAuth()
   const scope = JSON.stringify([auth.tenantId, auth.subject, [...auth.organizations].sort(), [...auth.shops].sort()])
   const draftKey = `meridian:draft:${scope}:${definitionId}`
+  const client = useQueryClient()
   const revision = useRef(0)
   const flow = useRef<ReactFlowInstance<DesignerNode, Edge> | undefined>(undefined)
   const [checkedRevision, setCheckedRevision] = useState<number>()
@@ -82,6 +85,7 @@ export function LowCodeDesigner({
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
   const [selectedId, setSelectedId] = useState(initialNodes[0]?.id ?? '')
   const [status, setStatus] = useState<typeof DESIGNER_STATUS[keyof typeof DESIGNER_STATUS]>(DESIGNER_STATUS.DIRTY)
+  const [edited, setEdited] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const stage = useRef<HTMLElement>(null)
   const toggleCanvas = () => {
@@ -165,23 +169,20 @@ export function LowCodeDesigner({
     return () => { active = false }
   }, [campaignId, dialect, draftKey, setEdges, setNodes])
 
-  useEffect(() => {
-    if (status !== DESIGNER_STATUS.DIRTY) return
-    const onLeave = (event: BeforeUnloadEvent) => {
-      event.preventDefault()
-      event.returnValue = ''
-    }
-    window.addEventListener('beforeunload', onLeave)
-    return () => window.removeEventListener('beforeunload', onLeave)
-  }, [status])
-
   const graph = () => toGraphDefinition({ definitionId, dialect, nodes, edges, title, original: originalGraph.current })
   const capture = () => ({ graph: graph(), revision: revision.current, nodes, edges })
   type Draft = ReturnType<typeof capture>
+  const invalidateWorkbench = () => {
+    if (campaignId && dialect === 'OFFER_DECISION_DAG') {
+      void client.invalidateQueries({ queryKey: ['campaign-workbench', releaseScopeKey(auth), campaignId], exact: true })
+    }
+  }
   const persistDefinition = async (draft: Draft) => {
     localStorage.setItem(draftKey, JSON.stringify(draft))
     if (!live || !campaignId) return { version: undefined }
-    return api.saveDefinition({ campaignId, graph: draft.graph })
+    const saved = await api.saveDefinition({ campaignId, graph: draft.graph })
+    invalidateWorkbench()
+    return saved
   }
   const saveMutation = useMutation({
     mutationFn: persistDefinition,
@@ -204,6 +205,7 @@ export function LowCodeDesigner({
         throw new Error(`v${saved.version} 已保存，但校验失败：${problemDetail(cause)}。可重试校验。`)
       }
     },
+    onSettled: invalidateWorkbench,
     onSuccess: ({ result, version }, draft) => {
       if (draft.revision !== revision.current) return
       setSavedVersion(version)
@@ -229,7 +231,9 @@ export function LowCodeDesigner({
   })
   const submitMutation = useMutation({
     mutationFn: (target: NonNullable<typeof validated>) => api.submit(target.definitionId, target.version),
+    onSettled: invalidateWorkbench,
     onSuccess: (value, target) => {
+      void client.invalidateQueries({ queryKey: ['approvals'] })
       if (target.revision === revision.current) setNotice(`v${target.version} 已提交审核 ${value.caseId}`)
     },
   })
@@ -243,8 +247,9 @@ export function LowCodeDesigner({
   const ready = live && validated?.revision === revision.current && !busy && !loadError && !restoring
   const legacyTimers = legacyJourneyTimers(dialect, nodes)
   const canMigrateTimers = editable && !busy && !registry.isError && !registry.isPending && supportsJourneyTimer(registry.data)
+  useEditProtection(status === DESIGNER_STATUS.DIRTY && edited, busy)
   const validAmount = /^\d+$/.test(amountMinor) && Number.isSafeInteger(Number(amountMinor))
-  const markDirty = () => { revision.current++; setJourneySimulationOpen(false); setValidated(undefined); setStatus(DESIGNER_STATUS.DIRTY); setServerProblems([]); setCheckedRevision(undefined); setNotice(undefined) }
+  const markDirty = () => { setEdited(true); revision.current++; setJourneySimulationOpen(false); setValidated(undefined); setStatus(DESIGNER_STATUS.DIRTY); setServerProblems([]); setCheckedRevision(undefined); setNotice(undefined) }
   const remember = () => { history.current.push({ nodes, edges }); if (history.current.length > 30) history.current.shift(); future.current = [] }
   const undo = () => { const snapshot = history.current.pop(); if (!snapshot) return; future.current.push({ nodes, edges }); setNodes(snapshot.nodes); setEdges(snapshot.edges); markDirty() }
   const redo = () => { const snapshot = future.current.pop(); if (!snapshot) return; history.current.push({ nodes, edges }); setNodes(snapshot.nodes); setEdges(snapshot.edges); markDirty() }
@@ -298,7 +303,7 @@ export function LowCodeDesigner({
     meta={<span aria-live="polite">
       {savedVersion ? `v${savedVersion}` : version}
       {' · '}
-      <span className={`save-state ${status}`}>{status === DESIGNER_STATUS.SAVED ? '已保存' : status === DESIGNER_STATUS.DIRTY ? '有未保存更改' : status === DESIGNER_STATUS.VALIDATED ? '校验通过' : '仿真完成'}</span>
+      <span className={`save-state ${status}`}>{status === DESIGNER_STATUS.SAVED ? '已保存' : status === DESIGNER_STATUS.DIRTY ? (edited ? '有未保存更改' : restoring ? '加载中' : '草稿') : status === DESIGNER_STATUS.VALIDATED ? '校验通过' : '仿真完成'}</span>
     </span>}
     actions={<>
       <Button onClick={() => startAction(() => saveMutation.mutate(capture()))} disabled={!editable || busy}><Save size={iconSize.control} />保存</Button>

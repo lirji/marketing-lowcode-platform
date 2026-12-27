@@ -105,6 +105,8 @@ export function LoginPage() {
               <span className={`login-input ${tenantError ? 'is-invalid' : ''}`}>
                 <Building2 size={iconSize.control} aria-hidden />
                 <input
+                  aria-invalid={Boolean(tenantError)}
+                  aria-describedby={tenantError ? 'tenant-error' : undefined}
                   value={tenant}
                   onChange={(event) => {
                     setTenant(event.target.value)
@@ -117,7 +119,7 @@ export function LoginPage() {
                   placeholder={isOidc ? '例如 marketing-platform' : DEFAULT_DEV_TENANT}
                 />
               </span>
-              {tenantError ? <small className="login-field-error">{tenantError}</small> : null}
+              {tenantError ? <small id="tenant-error" role="alert" className="login-field-error">{tenantError}</small> : null}
             </label>
 
             {suggested ? (

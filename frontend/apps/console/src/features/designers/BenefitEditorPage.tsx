@@ -1,3 +1,6 @@
+import { useDraftSwitch } from '../../components/useDraftSwitch'
+import { useEditProtection } from '../../app/leaveState'
+import { releaseScopeKey } from '../../shared/api/useReleasePages'
 import { iconSize } from '../../components/layoutTokens'
 import { RecordTable } from '../../components/RecordTable'
 import { FieldHint } from '../../components/FieldHint'
@@ -143,9 +146,9 @@ export function BenefitEditorPage() {
   const merchantShare = 100 - form.platformShare
   const platformAmount = ((form.discountMinor / 100) * form.platformShare / 100).toFixed(2)
   const merchantAmount = ((form.discountMinor / 100) * merchantShare / 100).toFixed(2)
-  const benefits = useQuery({ queryKey: ['benefits'], queryFn: api.benefits, enabled: !api.demoMode && auth.hasPermission('benefit:read') })
-  const accounts = useQuery({ queryKey: ['funding-accounts'], queryFn: api.fundingAccounts, enabled: !api.demoMode && auth.hasPermission('funding:account-read') })
-  const skus = useQuery({ queryKey: ['benefit-skus', 'ACTIVE'], queryFn: () => api.benefitSkus('ACTIVE'), enabled: !api.demoMode && auth.hasPermission('benefit:read') })
+  const benefits = useQuery({ queryKey: ['benefits', releaseScopeKey(auth)], queryFn: api.benefits, enabled: !api.demoMode && auth.hasPermission('benefit:read') })
+  const accounts = useQuery({ queryKey: ['funding-accounts', releaseScopeKey(auth)], queryFn: api.fundingAccounts, enabled: !api.demoMode && auth.hasPermission('funding:account-read') })
+  const skus = useQuery({ queryKey: ['benefit-skus', 'ACTIVE', releaseScopeKey(auth)], queryFn: () => api.benefitSkus('ACTIVE'), enabled: !api.demoMode && auth.hasPermission('benefit:read') })
   const account = (accounts.data ?? []).find((item) => item.resourceKey === form.resourceKey)
   const selectedSku = (skus.data ?? []).find((item) => item.skuId === form.benefitSkuId)
   const templateLocked = Boolean(selectedSku)
@@ -171,23 +174,33 @@ export function BenefitEditorPage() {
   }, [benefits.data, benefits.isPending, hydrated, preferredBenefitId])
 
   const save = useMutation({
-    mutationFn: () => api.putBenefit(form.benefitId.trim(), {
-      name: form.name.trim(),
-      status: form.status,
-      resourceKey: form.resourceKey,
-      benefitSkuId: form.benefitSkuId.trim() || null,
-      policy: policyFrom(form),
+    mutationFn: (submitted: Form) => api.putBenefit(submitted.benefitId.trim(), {
+      name: submitted.name.trim(),
+      status: submitted.status,
+      resourceKey: submitted.resourceKey,
+      benefitSkuId: submitted.benefitSkuId.trim() || null,
+      policy: policyFrom(submitted),
     }),
-    onSuccess: (value) => {
+    onSuccess: (value, submitted) => {
       const next = fromBenefit(value)
       setNotice(`已写入 ${value.benefitId} v${value.version}`)
-      setForm(next)
+      // 请求返回时保留提交之后继续输入的值。
+      setForm(current => current === submitted ? next : current)
       setBaseline(JSON.stringify(next))
-      void queryClient.invalidateQueries({ queryKey: ['benefits'] })
+      void queryClient.invalidateQueries({ queryKey: ['benefits', releaseScopeKey(auth)] })
     },
   })
   const patch = (next: Partial<Form>) => setForm((current) => ({ ...current, ...next }))
   const dirty = JSON.stringify(form) !== baseline
+  useEditProtection(dirty, save.isPending)
+  const { switchTo, dialog } = useDraftSwitch(dirty, save.isPending)
+  const choose = (item?: BenefitView) => switchTo(item?.name || '新权益', () => {
+    const next = item ? fromBenefit(item) : emptyForm()
+    setForm(next)
+    setBaseline(JSON.stringify(next))
+    setNotice('')
+    save.reset()
+  })
   const typeMismatch = Boolean(selectedSku && form.type && selectedSku.benefitType && form.type !== selectedSku.benefitType)
   const saveBlocked = api.demoMode || !canWrite || save.isPending || !form.benefitId.trim() || !form.name.trim() || typeMismatch
   const saveHint = api.demoMode
@@ -200,13 +213,14 @@ export function BenefitEditorPage() {
           ? `权益类型 ${form.type} 与模板 ${selectedSku?.benefitType} 不一致`
           : '写入 PUT /api/v1/benefits/{id}'
   const saveButton = (label: string) => (
-    <Button tone="primary" disabled={saveBlocked} title={saveHint} onClick={() => save.mutate()}>
+    <Button tone="primary" disabled={saveBlocked} title={saveHint} onClick={() => save.mutate(form)}>
       <Save size={iconSize.control} />{label}
     </Button>
   )
 
   return (
     <div className="workspace benefit-page">
+      {dialog}
       <PageHeader
         eyebrow="资产与规则"
         title={form.name || '权益定义'}
@@ -221,7 +235,7 @@ export function BenefitEditorPage() {
       <DemoBanner />
       {!api.demoMode && <StateBanner tone="info" title="策略写入 policy 映射" detail="出资比例、门槛与开关保存在权益 policy；资源守恒读取资金账户。有效期与面额以已绑定模板为准。" />}
       {notice && <StateBanner tone="success" title="已写入控制面" detail={notice} />}
-      {benefits.isError && <StateBanner tone="error" title="权益加载失败" detail={problemDetail(benefits.error)} />}
+      {benefits.isError && <StateBanner tone="error" title="权益加载失败" detail={problemDetail(benefits.error)} action={<Button type="button" disabled={benefits.isFetching} onClick={() => void benefits.refetch()}>重试加载</Button>} />}
       {!api.demoMode && !benefits.isPending && !benefits.isError && (benefits.data?.length ?? 0) === 0 && (
         <StateBanner
           tone="warn"
@@ -229,7 +243,7 @@ export function BenefitEditorPage() {
           detail="权益定义按货主隔离。请确认顶栏业务租户与建商品、建活动时相同。"
         />
       )}
-      {accounts.isError && <StateBanner tone="error" title="资金账户加载失败" detail={problemDetail(accounts.error)} />}
+      {accounts.isError && <StateBanner tone="error" title="资金账户加载失败" detail={problemDetail(accounts.error)} action={<Button type="button" disabled={accounts.isFetching} onClick={() => void accounts.refetch()}>重试加载</Button>} />}
       {save.isError && <StateBanner tone="error" title="保存失败" detail={saveErrorDetail(save.error)} />}
       {form.status === 'ACTIVE' && !form.benefitSkuId.trim() && !api.demoMode && (
         <StateBanner tone="warn" title="发布需要已投放 SKU" detail="草稿可不绑。状态设为 ACTIVE 时，服务端会校验 benefitSkuId。" />
@@ -250,11 +264,11 @@ export function BenefitEditorPage() {
             <label className="field span-2">
               <span>已有权益{(benefits.data?.length ?? 0) > 0 ? ` · ${visibleBenefits.length}/${benefits.data?.length}` : ''}</span>
               <Select
-                aria-label="已有权益"
+                aria-label="已有权益" disabled={save.isPending}
                 value={(benefits.data ?? []).some((item) => item.benefitId === form.benefitId) ? form.benefitId : ''}
                 onChange={(event) => {
                   const item = (benefits.data ?? []).find((row) => row.benefitId === event.target.value)
-                  if (item) setForm(fromBenefit(item))
+                  choose(item)
                 }}
               >
                 <option value="">新建 / 手动输入 ID</option>
@@ -266,7 +280,7 @@ export function BenefitEditorPage() {
           </div>
           {visibleBenefits.length > 0 && (
             <RecordTable label="可选权益" columns={['权益名称', '权益 ID', '版本', '状态', '操作']} actions>
-              {visibleBenefits.map((item) => <tr key={item.benefitId}><td>{item.name}</td><td>{item.benefitId}</td><td>{item.version}</td><td><Badge tone={item.status === 'ACTIVE' ? 'good' : 'neutral'}>{item.status}</Badge></td><td><Button aria-label={`选择权益：${item.benefitId}`} aria-pressed={item.benefitId === form.benefitId} onClick={() => setForm(fromBenefit(item))}>{item.benefitId === form.benefitId ? '已选择' : '选择权益'}</Button></td></tr>)}
+              {visibleBenefits.map((item) => <tr key={item.benefitId}><td>{item.name}</td><td>{item.benefitId}</td><td>{item.version}</td><td><Badge tone={item.status === 'ACTIVE' ? 'good' : 'neutral'}>{item.status}</Badge></td><td><Button aria-label={`选择权益：${item.benefitId}`} aria-pressed={item.benefitId === form.benefitId} disabled={save.isPending} onClick={() => choose(item)}>{item.benefitId === form.benefitId ? '已选择' : '选择权益'}</Button></td></tr>)}
             </RecordTable>
           )}
           {benefitQuery.trim() && visibleBenefits.length === 0 && (
@@ -284,6 +298,7 @@ export function BenefitEditorPage() {
               disabled={!canWrite || api.demoMode}
               skus={skus.data ?? []}
               loading={skus.isFetching}
+              onRetry={() => void skus.refetch()}
               error={skus.isError ? catalogProblemDetail(skus.error, auth.tenantId) : undefined}
             />
             {typeMismatch && (
